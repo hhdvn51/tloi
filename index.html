@@ -2128,16 +2128,22 @@ const ROUND3_CASES = [
     // ==========================================
     // 13. TỰ ĐỘNG NHẬN DIỆN THAM SỐ URL KHI QUÉT QR
     // ==========================================
-    window.addEventListener('DOMContentLoaded', async () => {
-      await initFirebaseEngine();
-      const params = new URLSearchParams(window.location.search);
-      const roomParam = normalizeRoomCode(params.get('room'));
-      if (roomParam) {
-        document.getElementById('joinRoomInput').value = roomParam;
-        document.getElementById('joinNameInput').focus();
-        showToast(`Đã nhận diện mã phòng ${roomParam} từ QR! Hãy nhập tên đội.`, 'success');
-      }
-    });
+   async function bootstrapApp() {
+  await initFirebaseEngine();
+  const params = new URLSearchParams(window.location.search);
+  const roomParam = normalizeRoomCode(params.get('room'));
+  if (roomParam) {
+    document.getElementById('joinRoomInput').value = roomParam;
+    document.getElementById('joinNameInput').focus();
+    showToast(`Đã nhận diện mã phòng ${roomParam} từ QR! Hãy nhập tên đội.`, 'success');
+  }
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', bootstrapApp);
+} else {
+  bootstrapApp();
+}
   </script>
 </body>
 </html>
