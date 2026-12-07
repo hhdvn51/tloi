@@ -566,38 +566,49 @@
     let isCloudReady = false;
     let serverTimeOffsetMs = 0;
 
-    async function initFirebaseEngine() {
-      try {
-        const app = initializeApp(activeFirebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
+  async function initFirebaseEngine() {
+  try {
+    console.log("1. Khởi tạo Firebase App...");
+    const app = initializeApp(activeFirebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        // Hiệu chỉnh độ lệch đồng hồ máy chủ (Server Clock Calibration)
-        const pingRef = doc(db, 'artifacts', appId, 'public', 'data', 'meta', 'clock_ping');
-        const t0 = Date.now();
-        await setDoc(pingRef, { ts: serverTimestamp() });
-        const snap = await getDoc(pingRef);
-        const t1 = Date.now();
-        if (snap.exists() && snap.data().ts) {
-          const serverMs = snap.data().ts.toMillis();
-          const rtt = t1 - t0;
-          serverTimeOffsetMs = (serverMs + rtt / 2) - t1;
-        }
-
-        isCloudReady = true;
-        updateConnBadge('online', 'Đã kết nối Máy chủ (Cloud Realtime)');
-      } catch (err) {
-        console.warn("Firebase fallback to local mode:", err);
-        isCloudReady = false;
-        updateConnBadge('offline', 'Chế độ Nội bộ (Kiểm tra mạng/Firestore Rules)');
-      }
+    console.log("2. Đang đăng nhập ẩn danh...");
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
     }
+    console.log("3. Đăng nhập thành công! UID:", auth.currentUser?.uid);
+
+    // Hiệu chỉnh độ lệch đồng hồ máy chủ (có giới hạn tối đa 5 giây tránh treo)
+    console.log("4. Đang kết nối Firestore...");
+    const pingRef = doc(db, 'artifacts', appId, 'public', 'data', 'meta', 'clock_ping');
+    const t0 = Date.now();
+    
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error("Quá thời gian kết nối Firestore (5s)")), 5000)
+    );
+
+    await Promise.race([setDoc(pingRef, { ts: serverTimestamp() }), timeoutPromise]);
+    const snap = await Promise.race([getDoc(pingRef), timeoutPromise]);
+    
+    const t1 = Date.now();
+    if (snap.exists() && snap.data().ts) {
+      const serverMs = snap.data().ts.toMillis();
+      const rtt = t1 - t0;
+      serverTimeOffsetMs = (serverMs + rtt / 2) - t1;
+    }
+
+    console.log("5. Kết nối Firestore hoàn tất!");
+    isCloudReady = true;
+    updateConnBadge('online', 'Đã kết nối Máy chủ (Cloud Realtime)');
+  } catch (err) {
+    console.error("LỖI KẾT NỐI FIREBASE:", err);
+    isCloudReady = false;
+    updateConnBadge('offline', 'Chế độ Nội bộ (Kiểm tra mạng/Firestore Rules)');
+  }
+}
 
     function getSyncedNow() {
       return Date.now() + serverTimeOffsetMs;
