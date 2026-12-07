@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kỹ Sư Âm Thanh Học Đường - Sound Master Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #160710;
+      color: #fdf2f8;
+      overflow-x: hidden;
+    }
+    .pink-glass {
+      background: rgba(36, 15, 28, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(244, 114, 182, 0.25);
+    }
+    .pink-glow {
+      box-shadow: 0 0 25px rgba(236, 72, 153, 0.35);
+    }
+    .btn-pink {
+      background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+      transition: all 0.2s ease;
+    }
+    .btn-pink:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.45);
+    }
+    .btn-pink:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-40px) scale(1.2); }
+    }
+    .score-float {
+      animation: floatUp 1.3s ease-out forwards;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 18px rgba(244, 63, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .steal-pulse {
+      animation: pulseRing 1.4s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-pink-950/60 via-[#160710] to-[#0d0409]">
+
+  <!-- TOP BAR -->
+  <header class="w-full border-b border-pink-500/20 bg-[#1c0914]/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-xl shadow-lg shadow-pink-500/30">
+          🎚️
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base md:text-lg tracking-tight text-pink-100 leading-tight">
+            KỸ SƯ ÂM THANH HỌC ĐƯỜNG
+          </h1>
+          <p class="text-xs text-pink-300/80">Sound Master Challenge • Sử dụng hệ thống tăng âm trong dạy học</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 md:gap-3">
+        <span id="connStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-950/80 border border-pink-500/30 text-pink-200">
+          <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="connText">Đang khởi tạo máy chủ...</span>
+        </span>
+        <button id="soundToggleBtn" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg bg-pink-900/40 hover:bg-pink-800/60 border border-pink-500/30 text-xs font-semibold text-pink-100 transition">
+          🔊 Âm thanh: BẬT
+        </button>
+        <button onclick="resetToHome()" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/30 text-xs font-semibold text-rose-200 transition">
+          🏠 Trang chủ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main id="appContainer" class="flex-1 w-full max-w-7xl mx-auto px-4 py-6 flex flex-col justify-center">
+    
+    <!-- VIEW 1: LANDING / ROLE SELECTION -->
+    <section id="viewLanding" class="max-w-4xl mx-auto w-full space-y-8">
+      <div class="text-center space-y-3">
+        <span class="inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-pink-500/20 text-pink-300 border border-pink-400/30">
+          Trò chơi tương tác đa thiết bị • Đồng bộ thời gian thực
+        </span>
+        <h2 class="text-3xl md:text-5xl font-black bg-gradient-to-r from-pink-200 via-pink-400 to-rose-400 bg-clip-text text-transparent">
+          SOUND MASTER CHALLENGE
+        </h2>
+        <p class="text-pink-200/80 max-w-2xl mx-auto text-sm md:text-base">
+          Chinh phục 25 thử thách về cấu tạo, thông số kỹ thuật, lắp đặt và xử lý sự cố hệ thống tăng âm dạy học qua 3 vòng thi đấu kịch tính.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- HOST CARD -->
+        <div class="pink-glass rounded-3xl p-6 md:p-8 flex flex-col justify-between pink-glow">
+          <div class="space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-3xl">
+              🖥️
+            </div>
+            <h3 class="text-2xl font-extrabold text-white">Màn hình Giảng viên (Host)</h3>
+            <p class="text-sm text-pink-200/80 leading-relaxed">
+              Tạo phòng thi mới trên máy chiếu, hiển thị mã QR để sinh viên quét tham gia, điều khiển 3 vòng chơi và tự động tổng hợp bảng xếp hạng dB.
+            </p>
+          </div>
+          <div class="pt-6 space-y-3">
+            <button onclick="createHostRoom()" class="w-full py-3.5 px-6 rounded-2xl btn-pink font-bold text-white text-base shadow-lg">
+              🚀 Tạo Phòng Thi Mới (Có QR)
+            </button>
+            <button onclick="startLocalOfflineMode()" class="w-full py-2.5 px-4 rounded-xl bg-pink-950/70 hover:bg-pink-900/70 border border-pink-500/30 text-pink-200 text-xs font-semibold transition">
+              🎛️ Chạy Chế Độ Nội Bộ (1 Máy chiếu - Không cần QR)
+            </button>
+          </div>
+        </div>
+
+        <!-- PLAYER CARD -->
+        <div class="pink-glass rounded-3xl p-6 md:p-8 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-3xl">
+              📱
+            </div>
+            <h3 class="text-2xl font-extrabold text-white">Đội Chơi / Sinh Viên (Player)</h3>
+            <p class="text-sm text-pink-200/80 leading-relaxed">
+              Quét mã QR trên màn hình chiếu hoặc nhập mã phòng 6 ký tự bên dưới để biến điện thoại thành tay cầm trả lời và cướp điểm trực tiếp.
+            </p>
+            <div class="space-y-3 pt-2">
+              <div>
+                <label class="block text-xs font-bold text-pink-300 uppercase mb-1">Mã Phòng (6 ký tự)</label>
+                <input id="joinRoomInput" type="text" maxlength="6" placeholder="VD: HNUE26"
+                  oninput="this.value = normalizeRoomCode(this.value)"
+                  class="w-full px-4 py-3 rounded-xl bg-[#12050c] border border-pink-500/40 text-center text-xl font-black tracking-widest text-pink-100 uppercase focus:outline-none focus:border-pink-400" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-xs font-bold text-pink-300 uppercase mb-1">Biểu tượng</label>
+                  <select id="joinAvatarInput" class="w-full px-3 py-3 rounded-xl bg-[#12050c] border border-pink-500/40 text-lg text-center focus:outline-none">
+                    <option value="🎧">🎧</option>
+                    <option value="🎤">🎤</option>
+                    <option value="🔊">🔊</option>
+                    <option value="🎸">🎸</option>
+                    <option value="🎹">🎹</option>
+                    <option value="📻">📻</option>
+                  </select>
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-xs font-bold text-pink-300 uppercase mb-1">Tên Đội Chơi</label>
+                  <input id="joinNameInput" type="text" maxlength="20" placeholder="VD: Đội Ampli Số 1"
+                    class="w-full px-4 py-3 rounded-xl bg-[#12050c] border border-pink-500/40 text-sm font-bold text-pink-100 focus:outline-none focus:border-pink-400" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-6">
+            <button onclick="joinPlayerRoom()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 font-bold text-white text-base shadow-lg transition">
+              🎮 Tham Gia Phòng Thi
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: HOST LOBBY (QR & WAITING ROOM) -->
+    <section id="viewHostLobby" class="hidden max-w-6xl mx-auto w-full space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+        <!-- QR & ROOM CODE -->
+        <div class="lg:col-span-5 pink-glass rounded-3xl p-6 flex flex-col items-center justify-between text-center pink-glow">
+          <div class="space-y-1">
+            <span class="text-xs font-bold uppercase tracking-widest text-pink-400">Quét mã QR bằng Camera điện thoại</span>
+            <h3 class="text-xl font-extrabold text-white">THAM GIA PHÒNG THI</h3>
+          </div>
+
+          <div class="my-4 p-4 bg-white rounded-2xl shadow-xl inline-flex items-center justify-center">
+            <div id="qrcodeContainer"></div>
+          </div>
+
+          <div class="w-full space-y-3">
+            <div class="bg-[#12050c] border border-pink-500/30 rounded-2xl p-3">
+              <div class="text-xs text-pink-300/80 uppercase font-semibold">Mã Phòng Tham Gia</div>
+              <div id="hostRoomCodeDisplay" class="text-4xl font-black tracking-[0.25em] text-pink-400 mt-1">------</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="copyInviteLink()" class="py-2.5 px-3 rounded-xl bg-pink-600/30 hover:bg-pink-600/50 border border-pink-400/40 text-xs font-bold text-pink-100 transition">
+                🔗 Sao chép Link
+              </button>
+              <button onclick="copyRoomCode()" class="py-2.5 px-3 rounded-xl bg-rose-600/30 hover:bg-rose-600/50 border border-rose-400/40 text-xs font-bold text-rose-100 transition">
+                📋 Sao chép Mã PIN
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEAMS LIST -->
+        <div class="lg:col-span-7 pink-glass rounded-3xl p-6 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-500/20 pb-3">
+              <div>
+                <h3 class="text-xl font-extrabold text-white">Danh sách Đội đã kết nối (<span id="lobbyTeamCount">0</span>)</h3>
+                <p class="text-xs text-pink-300/80">Mỗi đội khởi đầu với 100 dB. Có thể thêm đội thủ công nếu cần.</p>
+              </div>
+              <button onclick="addManualTeamInLobby()" class="px-3 py-2 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-xs font-bold text-pink-200 transition">
+                + Thêm đội thủ công
+              </button>
+            </div>
+
+            <div id="lobbyTeamsGrid" class="grid sm:grid-cols-2 gap-3 max-h-[320px] overflow-y-auto pr-1">
+              <!-- Dynamic Team Cards -->
+            </div>
+          </div>
+
+          <div class="pt-6 border-t border-pink-500/20 flex flex-wrap items-center justify-between gap-4">
+            <div class="text-xs text-pink-300/80">
+              💡 <b>Cấu trúc:</b> Vòng 1 (6 câu) • Vòng 2 (14 kênh Mixer) • Vòng 3 (5 Hồ sơ sự cố)
+            </div>
+            <button id="btnStartMatch" onclick="hostStartRound1()" class="py-3.5 px-8 rounded-2xl btn-pink font-extrabold text-white text-base shadow-lg">
+              ▶️ BẮT ĐẦU VÒNG 1
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HOST GAMEPLAY -->
+    <section id="viewHostGame" class="hidden w-full space-y-5">
+      <!-- SCOREBOARD RIBBON -->
+      <div id="hostScoreboard" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <!-- Dynamic Team Score Cards -->
+      </div>
+
+      <!-- ROUND HEADER & TIMER -->
+      <div class="pink-glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span id="hostRoundBadge" class="px-3.5 py-1.5 rounded-xl bg-pink-600 text-white font-black text-xs uppercase tracking-wider">
+            VÒNG 1
+          </span>
+          <div>
+            <h3 id="hostRoundTitle" class="font-extrabold text-white text-base md:text-lg">KHỞI ĐỘNG – KIỂM TRA THIẾT BỊ</h3>
+            <p id="hostRoundSubtitle" class="text-xs text-pink-300">Tất cả các đội chọn đáp án trên điện thoại • Đúng +10 dB</p>
+          </div>
+        </div>
+
+        <!-- TIMER & ROUND SWITCHER -->
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 bg-[#12050c] px-4 py-2 rounded-xl border border-pink-500/30">
+            <span class="text-lg">⏱️</span>
+            <span id="hostTimerDisplay" class="text-2xl font-black text-pink-400 tabular-nums">10s</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="hostJumpToRound(1)" class="px-2.5 py-2 rounded-lg bg-pink-950 hover:bg-pink-900 border border-pink-500/30 text-xs font-bold text-pink-200">V1</button>
+            <button onclick="hostJumpToRound(2)" class="px-2.5 py-2 rounded-lg bg-pink-950 hover:bg-pink-900 border border-pink-500/30 text-xs font-bold text-pink-200">V2</button>
+            <button onclick="hostJumpToRound(3)" class="px-2.5 py-2 rounded-lg bg-pink-950 hover:bg-pink-900 border border-pink-500/30 text-xs font-bold text-pink-200">V3</button>
+            <button onclick="hostFinishGame()" class="px-2.5 py-2 rounded-lg bg-amber-600/30 hover:bg-amber-600/50 border border-amber-400/40 text-xs font-bold text-amber-200">🏆 Tổng kết</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS BAR -->
+      <div class="w-full h-2.5 bg-pink-950 rounded-full overflow-hidden border border-pink-500/20">
+        <div id="hostTimerBar" class="h-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+      </div>
+
+      <!-- ROUND 2 MIXER BOARD (VISIBLE WHEN SELECTING CHANNEL) -->
+      <div id="hostMixerBoard" class="hidden pink-glass rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-lg font-extrabold text-white">🎛️ BÀN TRỘN MIXER 14 KÊNH CHỨC NĂNG</h4>
+            <p class="text-xs text-pink-300">
+              Đội đang giữ lượt chọn kênh: <span id="mixerActiveTeamName" class="font-black text-amber-300 uppercase">---</span>
+              (Bấm vào thẻ đội phía trên để đổi lượt nếu cần)
+            </p>
+          </div>
+          <div class="flex gap-3 text-xs">
+            <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/30 text-pink-200">Kênh 1–8: Thông hiểu (+15 dB)</span>
+            <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200">Kênh 9–14: Vận dụng (+25 dB)</span>
+          </div>
+        </div>
+        <div id="mixerChannelsGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
+          <!-- 14 Channels -->
+        </div>
+      </div>
+
+      <!-- ROUND 3 CASE FILES BOARD (VISIBLE WHEN SELECTING CASE) -->
+      <div id="hostCasesBoard" class="hidden pink-glass rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-lg font-extrabold text-white">📁 5 HỒ SƠ SỰ CỐ HIỆN TRƯỜNG</h4>
+            <p class="text-xs text-pink-300">
+              Đội thụ lý hồ sơ hiện tại: <span id="caseActiveTeamName" class="font-black text-amber-300 uppercase">---</span>
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold">
+            Tối đa 50 dB/Hồ sơ + 10 dB Phản biện
+          </span>
+        </div>
+        <div id="casesGrid" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- 5 Cases -->
+        </div>
+      </div>
+
+      <!-- ACTIVE QUESTION / CASE STAGE -->
+      <div id="hostQuestionStage" class="pink-glass rounded-3xl p-6 md:p-8 space-y-6 pink-glow">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="qTagBadge" class="px-3 py-1 rounded-lg bg-pink-500/20 border border-pink-400/40 text-pink-300 text-xs font-bold">
+              Trạm 1.1 • Nhận biết (+10 dB)
+            </span>
+            <span id="qLoudnessBadge" class="hidden px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black animate-bounce">
+              ⚡ NÚT LOUDNESS 3S (NHÂN ĐÔI ĐIỂM x2)
+            </span>
+          </div>
+          <span id="qTurnBadge" class="text-xs font-bold text-pink-200 bg-pink-950/90 px-3 py-1.5 rounded-lg border border-pink-500/30">
+            Tất cả các đội cùng trả lời
+          </span>
+        </div>
+
+        <h3 id="hostQuestionText" class="text-xl md:text-2xl font-extrabold text-white leading-snug">
+          Nội dung câu hỏi...
+        </h3>
+
+        <!-- OPTIONS GRID (ROUND 1 & 2) -->
+        <div id="hostOptionsGrid" class="grid md:grid-cols-2 gap-4">
+          <!-- 4 Options A, B, C, D -->
+        </div>
+
+        <!-- LIVE SUBMISSIONS STATUS -->
+        <div id="hostLiveSubmissions" class="bg-[#12050c]/90 rounded-2xl p-4 border border-pink-500/20 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-pink-300">📡 Tín hiệu từ điện thoại các đội:</span>
+            <span id="submissionCountText" class="text-xs font-bold text-pink-400">0/0 đội đã gửi</span>
+          </div>
+          <div id="teamAnswersChips" class="flex flex-wrap gap-2">
+            <!-- Chips showing team answers -->
+          </div>
+        </div>
+
+        <!-- ROUND 3 CASE WORKSPACE & GRADING -->
+        <div id="hostCaseWorkspace" class="hidden space-y-5">
+          <div class="bg-[#12050c] rounded-2xl p-5 border border-pink-500/30 space-y-2">
+            <div class="text-xs font-bold uppercase text-pink-400">Yêu cầu xử lý kỹ thuật:</div>
+            <div id="caseRequirementsText" class="text-sm md:text-base text-pink-100 whitespace-pre-line leading-relaxed"></div>
+          </div>
+
+          <!-- SUBMITTED SOLUTIONS FROM PHONES -->
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase text-pink-300">📲 Phương án các đội gửi từ điện thoại:</div>
+            <div id="caseSubmissionsList" class="grid md:grid-cols-2 gap-3">
+              <div class="text-xs text-pink-400/70 italic">Chưa có đội nào gửi bài giải từ điện thoại...</div>
+            </div>
+          </div>
+
+          <!-- BAREM & AUTO GRADING -->
+          <div class="bg-pink-950/50 rounded-2xl p-5 border border-pink-400/30 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-extrabold text-pink-200 text-sm uppercase">📋 Bảng Chấm Điểm Tự Động (Barems)</h4>
+              <button onclick="toggleCaseAnswer()" class="px-3 py-1.5 rounded-lg bg-pink-600/40 hover:bg-pink-600/60 text-xs font-bold text-white border border-pink-400/40">
+                👁️ Hiện / Ẩn Đáp án chuẩn
+              </button>
+            </div>
+
+            <div id="caseModelAnswerBox" class="hidden bg-[#160710] p-4 rounded-xl border border-emerald-500/40 text-sm text-emerald-200 whitespace-pre-line leading-relaxed"></div>
+
+            <div class="grid md:grid-cols-3 gap-3">
+              <label class="flex items-center gap-3 p-3.5 rounded-xl bg-[#160710] border border-pink-500/30 cursor-pointer hover:border-pink-400">
+                <input type="checkbox" id="chkCaseCrit1" onchange="applyCaseAutoScore()" class="w-5 h-5 accent-pink-500">
+                <div>
+                  <div class="font-bold text-sm text-white">Tiêu chí 1 (+20 dB)</div>
+                  <div class="text-xs text-pink-300">Chẩn đoán đúng nguyên nhân / sai sót</div>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 p-3.5 rounded-xl bg-[#160710] border border-pink-500/30 cursor-pointer hover:border-pink-400">
+                <input type="checkbox" id="chkCaseCrit2" onchange="applyCaseAutoScore()" class="w-5 h-5 accent-pink-500">
+                <div>
+                  <div class="font-bold text-sm text-white">Tiêu chí 2 (+30 dB)</div>
+                  <div class="text-xs text-pink-300">Đề xuất quy trình / giải pháp chuẩn</div>
+                </div>
+              </label>
+              <div class="p-3.5 rounded-xl bg-[#160710] border border-amber-500/30 space-y-2">
+                <div class="font-bold text-sm text-amber-300">⚡ Thưởng Phản Biện (+10 dB)</div>
+                <div class="flex gap-2">
+                  <select id="selRebuttalTeam" class="flex-1 bg-pink-950 border border-pink-500/30 rounded-lg px-2 py-1 text-xs text-white">
+                    <option value="">-- Chọn đội bổ sung đúng --</option>
+                  </select>
+                  <button onclick="awardRebuttalBonus()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs">
+                    +10 dB
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXPLANATION BOX -->
+        <div id="hostExplanationBox" class="hidden bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-4 text-sm text-emerald-200">
+          <span class="font-extrabold text-emerald-300">💡 Giải thích kỹ thuật: </span>
+          <span id="hostExplanationText"></span>
+        </div>
+
+        <!-- HOST CONTROL BUTTONS -->
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-pink-500/20">
+          <div class="flex flex-wrap gap-2">
+            <button id="btnRevealAndScore" onclick="hostRevealAndAutoScore()" class="py-3 px-6 rounded-xl btn-pink font-extrabold text-white text-sm shadow-lg">
+              ✅ Chốt Đáp Án & Tự Động Cộng Điểm
+            </button>
+            <button id="btnTriggerSteal" onclick="hostOpenStealWindow()" class="hidden py-3 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 font-extrabold text-black text-sm shadow-lg">
+              ⚡ Mở Cướp Điểm (5 giây)
+            </button>
+            <button id="btnCaseTimer3m" onclick="hostStartCustomTimer(180)" class="hidden py-2.5 px-4 rounded-xl bg-pink-800/60 hover:bg-pink-700 text-xs font-bold text-white border border-pink-400/30">
+              ⏱️ Thảo luận (3 phút)
+            </button>
+            <button id="btnCaseTimer2m" onclick="hostStartCustomTimer(120)" class="hidden py-2.5 px-4 rounded-xl bg-rose-800/60 hover:bg-rose-700 text-xs font-bold text-white border border-rose-400/30">
+              🎤 Thuyết trình (2 phút)
+            </button>
+          </div>
+
+          <button id="btnNextStep" onclick="hostNextAction()" class="py-3 px-6 rounded-xl bg-white/10 hover:bg-white/20 border border-pink-400/40 font-extrabold text-pink-100 text-sm transition">
+            Tiếp theo ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PLAYER CONTROLLER (MOBILE) -->
+    <section id="viewPlayer" class="hidden max-w-md mx-auto w-full space-y-5">
+      <!-- PLAYER HEADER CARD -->
+      <div class="pink-glass rounded-3xl p-5 flex items-center justify-between pink-glow">
+        <div class="flex items-center gap-3">
+          <div id="playerAvatarBadge" class="w-12 h-12 rounded-2xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-2xl">
+            🎧
+          </div>
+          <div>
+            <div class="text-xs text-pink-300 font-semibold">Phòng: <span id="playerRoomLabel" class="font-black text-white">------</span></div>
+            <h3 id="playerNameLabel" class="text-lg font-extrabold text-white">Tên Đội</h3>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-pink-300 uppercase font-bold">Chỉ số</div>
+          <div id="playerScoreLabel" class="text-2xl font-black text-pink-400">100 dB</div>
+        </div>
+      </div>
+
+      <!-- PLAYER TIMER BAR -->
+      <div class="pink-glass rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span id="playerRoundLabel" class="text-pink-300 uppercase">Đang chờ bắt đầu...</span>
+          <span id="playerTimerLabel" class="text-base font-black text-pink-400 tabular-nums">--s</span>
+        </div>
+        <div class="w-full h-2 bg-pink-950 rounded-full overflow-hidden">
+          <div id="playerTimerBar" class="h-full bg-gradient-to-r from-pink-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- PLAYER DYNAMIC SCREEN -->
+      <div id="playerStageBox" class="pink-glass rounded-3xl p-6 space-y-5">
+        <!-- WAITING STATE -->
+        <div id="playerWaitingState" class="text-center py-8 space-y-3">
+          <div class="text-5xl animate-bounce">🎚️</div>
+          <h4 class="text-xl font-extrabold text-white">Đã kết nối bàn điều khiển!</h4>
+          <p class="text-sm text-pink-200/80">Hãy hướng mắt lên màn hình chiếu và sẵn sàng thao tác khi Giảng viên bắt đầu vòng thi.</p>
+        </div>
+
+        <!-- MCQ CONTROLLER (ROUND 1 & ROUND 2) -->
+        <div id="playerMcqState" class="hidden space-y-4">
+          <div class="space-y-1">
+            <span id="playerQBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-pink-500/20 text-pink-300 text-xs font-bold">Câu 1</span>
+            <p id="playerQText" class="text-sm font-bold text-white leading-snug">Nội dung câu hỏi...</p>
+          </div>
+
+          <div id="playerOptionsList" class="grid grid-cols-1 gap-3">
+            <!-- 4 Big Touch Buttons -->
+          </div>
+
+          <div id="playerFeedbackBanner" class="hidden p-3.5 rounded-2xl text-center text-sm font-extrabold"></div>
+        </div>
+
+        <!-- STEAL BUZZER STATE (ROUND 2) -->
+        <div id="playerStealState" class="hidden text-center py-6 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Đội giữ lượt vừa trả lời sai!</div>
+          <button id="btnPlayerSteal" onclick="playerPressSteal()" class="w-full py-8 px-6 rounded-3xl bg-gradient-to-r from-amber-500 via-rose-500 to-pink-600 text-white font-black text-2xl shadow-2xl steal-pulse">
+            ⚡ BẤM CHUÔNG CƯỚP ĐIỂM ⚡
+          </button>
+          <p class="text-xs text-pink-200/80">Đội bấm nhanh nhất sẽ giành quyền trả lời câu hỏi này!</p>
+        </div>
+
+        <!-- CASE STUDY INPUT STATE (ROUND 3) -->
+        <div id="playerCaseState" class="hidden space-y-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-xs font-bold">Vòng 3 • Xử lý sự cố</span>
+            <h4 id="playerCaseTitle" class="text-base font-extrabold text-white mt-1">Hồ sơ sự cố</h4>
+          </div>
+          <textarea id="playerCaseInput" rows="5" placeholder="Nhập tóm tắt: 1. Nguyên nhân kỹ thuật... 2. Quy trình khắc phục..."
+            class="w-full p-3.5 rounded-2xl bg-[#12050c] border border-pink-500/40 text-sm text-white focus:outline-none focus:border-pink-400"></textarea>
+          <button onclick="playerSubmitCase()" class="w-full py-3.5 px-6 rounded-2xl btn-pink font-extrabold text-white text-sm shadow-lg">
+            📤 Gửi Phương Án Lên Màn Hình Chiếu
+          </button>
+          <div id="playerCaseSentMsg" class="hidden text-center text-xs font-bold text-emerald-400">
+            ✅ Đã gửi phương án thành công! Bạn có thể cập nhật và gửi lại nếu cần.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: FINAL PODIUM -->
+    <section id="viewPodium" class="hidden max-w-4xl mx-auto w-full text-center space-y-8">
+      <div class="space-y-2">
+        <span class="px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black uppercase tracking-widest">
+          Tổng kết cuộc thi
+        </span>
+        <h2 class="text-3xl md:text-5xl font-black text-white">🏆 BẢNG VÀNG KỸ SƯ ÂM THANH</h2>
+        <p class="text-pink-200/80 text-sm">Danh hiệu "Bậc thầy Trang âm Sư phạm"</p>
+      </div>
+
+      <div id="podiumList" class="space-y-3 max-w-2xl mx-auto">
+        <!-- Ranked Teams -->
+      </div>
+
+      <div class="pt-4">
+        <button onclick="resetToHome()" class="py-3.5 px-8 rounded-2xl btn-pink font-extrabold text-white text-base shadow-lg">
+          🔄 Tổ chức lượt chơi mới
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- FIREBASE + GAME ENGINE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==========================================
+    // 1. CẤU HÌNH FIREBASE (TÍCH HỢP SẴN DỰ ÁN traloicauhoi-c206b)
+    // ==========================================
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBYHr8zvw1HycwZkHjOOL28Zr5CHasnc6Q",
+      authDomain: "traloicauhoi-c206b.firebaseapp.com",
+      projectId: "traloicauhoi-c206b",
+      storageBucket: "traloicauhoi-c206b.firebasestorage.app",
+      messagingSenderId: "885889821998",
+      appId: "1:885889821998:web:af2c2138d2139e99e45ebf",
+      measurementId: "G-35PPP8756L"
+    };
+
+    const activeFirebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+      ? JSON.parse(__firebase_config)
+      : USER_FIREBASE_CONFIG;
+
+    const appId = (typeof __app_id !== 'undefined' && __app_id)
+      ? __app_id
+      : activeFirebaseConfig.projectId;
+
+    let db = null;
+    let auth = null;
+    let isCloudReady = false;
+    let serverTimeOffsetMs = 0;
+
+    async function initFirebaseEngine() {
+      try {
+        const app = initializeApp(activeFirebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        // Hiệu chỉnh độ lệch đồng hồ máy chủ (Server Clock Calibration)
+        const pingRef = doc(db, 'artifacts', appId, 'public', 'data', 'meta', 'clock_ping');
+        const t0 = Date.now();
+        await setDoc(pingRef, { ts: serverTimestamp() });
+        const snap = await getDoc(pingRef);
+        const t1 = Date.now();
+        if (snap.exists() && snap.data().ts) {
+          const serverMs = snap.data().ts.toMillis();
+          const rtt = t1 - t0;
+          serverTimeOffsetMs = (serverMs + rtt / 2) - t1;
+        }
+
+        isCloudReady = true;
+        updateConnBadge('online', 'Đã kết nối Máy chủ (Cloud Realtime)');
+      } catch (err) {
+        console.warn("Firebase fallback to local mode:", err);
+        isCloudReady = false;
+        updateConnBadge('offline', 'Chế độ Nội bộ (Kiểm tra mạng/Firestore Rules)');
+      }
+    }
+
+    function getSyncedNow() {
+      return Date.now() + serverTimeOffsetMs;
+    }
+
+    function updateConnBadge(mode, text) {
+      const dot = document.getElementById('connDot');
+      const label = document.getElementById('connText');
+      label.textContent = text;
+      dot.className = mode === 'online'
+        ? 'w-2 h-2 rounded-full bg-emerald-400'
+        : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    // ==========================================
+    // 2. NGÂN HÀNG 25 CÂU HỎI & TÌNH HUỐNG CHUẨN
+    // ==========================================
+    const ROUND1_QUESTIONS = [
+      {
+        id: 'Q1', tag: 'Trạm 1.1 • Nhận biết', points: 10, time: 10,
+        question: 'Một hệ thống âm thanh cơ bản sử dụng trong dạy học thường bao gồm các thành phần chính nào sau đây?',
+        options: [
+          'Tăng âm (Ampli), loa, micro.',
+          'Bàn trộn (Mixer), cục đẩy công suất, loa siêu trầm.',
+          'Máy trợ giảng, tai nghe kiểm âm, bộ lọc tần số.',
+          'Đầu phát tín hiệu, bộ giải mã âm thanh, loa kiểm âm.'
+        ],
+        correct: 0,
+        explanation: 'Một hệ thống âm thanh thông thường gồm 3 thành phần cơ bản: Tăng âm (Ampli), Loa và Micro.'
+      },
+      {
+        id: 'Q2', tag: 'Trạm 1.2 • Nhận biết', points: 10, time: 10,
+        question: 'Hệ thống âm thanh nào có đặc điểm trộn tất cả tín hiệu audio vào nhau và phát lại qua một kênh audio đơn?',
+        options: [
+          'Âm thanh Stereo (âm thanh nổi).',
+          'Âm thanh MONO.',
+          'Âm thanh vòm 5.1.',
+          'Âm thanh đa kênh Surround.'
+        ],
+        correct: 1,
+        explanation: 'MONO là hệ thống trộn tất cả các tín hiệu audio vào nhau và phát lại qua một kênh audio đơn.'
+      },
+      {
+        id: 'Q3', tag: 'Trạm 1.3 • Nhận biết', points: 10, time: 10,
+        question: 'Hệ thống âm thanh vòm 5.1 bao gồm bao nhiêu kênh âm thanh độc lập?',
+        options: [
+          '5 kênh.',
+          '6 kênh.',
+          '7 kênh.',
+          '8 kênh.'
+        ],
+        correct: 1,
+        explanation: 'Hệ thống 5.1 có 6 kênh âm thanh gồm: 2 loa chính trước (L/R), 2 loa xoay vòng sau (Surround), 1 loa giữa (Center) và 1 loa siêu trầm (Subwoofer).'
+      },
+      {
+        id: 'Q4', tag: 'Trạm 1.4 • Nhận biết', points: 10, time: 10,
+        question: 'Trên mặt trước của tăng âm thông thường, núm điều chỉnh Midle (MID) có chức năng điều chỉnh dải tần số nào?',
+        options: [
+          'Âm trầm – tần số thấp.',
+          'Âm trung – tần số trung bình.',
+          'Âm cao – tần số cao.',
+          'Cường độ lặp lại của âm vang.'
+        ],
+        correct: 1,
+        explanation: 'Trên tăng âm: Bass (Low) chỉnh âm trầm, Midle (MID) chỉnh âm trung (tần số trung bình), Treble (High) chỉnh âm cao.'
+      },
+      {
+        id: 'Q5', tag: 'Trạm 1.5 • Nhận biết', points: 10, time: 10,
+        question: 'Theo phân loại dựa trên cấu tạo, loại micro nào được sử dụng phổ biến nhất trong hệ thống tăng âm dạy học hiện nay?',
+        options: [
+          'Micro điện động.',
+          'Micro điện áp (tụ điện).',
+          'Micro than.',
+          'Micro băng.'
+        ],
+        correct: 0,
+        explanation: 'Theo cấu tạo, micro điện động (Dynamic microphone) là loại phổ biến nhất nhờ độ bền cao và trở kháng chuẩn 600Ω phù hợp đầu vào MIC.'
+      },
+      {
+        id: 'Q6', tag: 'Trạm 1.6 • Nhận biết', points: 10, time: 10,
+        question: 'Khi kết nối tín hiệu âm thanh từ tivi hoặc máy tính tới đầu vào (Line In) của tăng âm qua cáp audio RCA (bông sen), quy ước màu sắc nào là đúng?',
+        options: [
+          'Dây màu trắng là kênh Phải (Right), dây màu đỏ là kênh Trái (Left).',
+          'Dây màu trắng là kênh Trái (Left), dây màu đỏ là kênh Phải (Right).',
+          'Dây màu vàng là kênh Trái (Left), dây màu trắng là kênh Phải (Right).',
+          'Dây màu đen là kênh Trái (Left), dây màu đỏ là kênh Phải (Right).'
+        ],
+        correct: 1,
+        explanation: 'Theo tiêu chuẩn cáp RCA: đầu giắc màu Trắng tương ứng kênh Trái (Left), đầu giắc màu Đỏ tương ứng kênh Phải (Right).'
+      }
+    ];
+
+    const ROUND2_QUESTIONS = [
+      {
+        id: 'Q7', channel: 1, level: 'Thông hiểu', points: 15, time: 15,
+        question: 'Vì sao hệ thống âm thanh MONO được đánh giá là rất phù hợp cho các ứng dụng dạy học, hội thảo và thông tin công cộng?',
+        options: [
+          'Tạo được hiệu ứng phối cảnh và định vị rõ vị trí của người nói trong không gian.',
+          'Giúp người nghe ở mọi vị trí trong phòng đều nhận được mức tín hiệu đồng nhất.',
+          'Tái tạo được âm thanh phản xạ theo cả chiều ngang và chiều sâu của khán phòng.',
+          'Có khả năng tách biệt hoàn toàn tiếng nói của giáo viên với tiếng ồn môi trường.'
+        ],
+        correct: 1,
+        explanation: 'Ưu điểm lớn nhất của hệ thống MONO là mọi người nghe ở các vị trí khác nhau đều nhận được tín hiệu âm thanh rất đồng nhất.'
+      },
+      {
+        id: 'Q8', channel: 2, level: 'Thông hiểu', points: 15, time: 15,
+        question: 'Trong các thông số kỹ thuật của máy tăng âm, mối quan hệ giữa công suất tiêu thụ và công suất ra danh định được hiểu như thế nào?',
+        options: [
+          'Công suất tiêu thụ luôn bằng công suất ra danh định để đảm bảo hiệu suất 100%.',
+          'Công suất tiêu thụ nhỏ hơn công suất ra danh định nhờ mạch khuếch đại tiết kiệm điện.',
+          'Công suất tiêu thụ lớn hơn nhiều so với công suất ra danh định do tổn hao năng lượng.',
+          'Hai thông số này độc lập với nhau và không ảnh hưởng đến hiệu suất của máy.'
+        ],
+        correct: 2,
+        explanation: 'Công suất tiêu thụ điện của lưới điện luôn lớn hơn nhiều so với công suất ra danh định đưa ra tải.'
+      },
+      {
+        id: 'Q9', channel: 3, level: 'Thông hiểu', points: 15, time: 15,
+        question: 'Trên khối điều chỉnh hiệu ứng vang nhân tạo (ECHO) của tăng âm, chiết áp Delay (DLY) có tác dụng gì?',
+        options: [
+          'Điều chỉnh độ lớn tổng thể của tín hiệu tiếng vang.',
+          'Điều chỉnh số lần lặp lại nhiều hay ít của âm thanh.',
+          'Điều chỉnh thời gian lặp lại (độ trễ) của âm vang.',
+          'Chuyển đổi chế độ phát tiếng vang giữa hai kênh trái và phải.'
+        ],
+        correct: 2,
+        explanation: 'Trong khối ECHO: Echo VOL chỉnh cường độ lặp lại, Repeat (RPT) chỉnh mức độ lặp lại, còn Delay (DLY) chỉnh thời gian lặp lại của âm vang.'
+      },
+      {
+        id: 'Q10', channel: 4, level: 'Thông hiểu', points: 15, time: 15,
+        question: 'Khi lắp đặt hệ thống loa cố định trong phòng học hoặc hội trường, tại sao cần bố trí loa ở vị trí cao hơn đầu người và hướng xuống dưới?',
+        options: [
+          'Để tránh học sinh tự ý điều chỉnh các nút chức năng phía sau thùng loa.',
+          'Để tiết kiệm chiều dài dây dẫn tín hiệu từ tăng âm đến trạm đấu loa.',
+          'Để người nghe tiếp nhận nguồn âm trực tiếp, hạn chế hiện tượng âm phản xạ từ đồ vật hoặc người trong phòng.',
+          'Để tăng cường hiệu ứng cộng hưởng âm trầm với trần nhà.'
+        ],
+        correct: 2,
+        explanation: 'Treo loa cao hơn đầu người giúp truyền âm trực tiếp tới tai người nghe, hạn chế âm phản xạ và che chắn từ bàn ghế, người ngồi phía trước.'
+      },
+      {
+        id: 'Q11', channel: 5, level: 'Thông hiểu', points: 15, time: 15,
+        question: 'Khi kết nối loa với tăng âm, điều kiện kỹ thuật nào về công suất và trở kháng cần được đảm bảo để hệ thống hoạt động an toàn, tối ưu?',
+        options: [
+          'P(loa) ≤ P(ra tăng âm) và Z(loa) ≤ Z(ra tăng âm).',
+          'P(loa) ≥ P(ra tăng âm) và Z(loa) ≥ Z(ra tăng âm).',
+          'P(loa) < P(ra tăng âm) và Z(loa) > Z(ra tăng âm).',
+          'P(loa) > P(ra tăng âm) và Z(loa) < Z(ra tăng âm).'
+        ],
+        correct: 1,
+        explanation: 'Luôn phải đảm bảo P(loa) ≥ P(ra tăng âm) để tránh cháy loa và Z(loa) ≥ Z(ra tăng âm) để tránh quá tải làm hỏng tầng công suất ampli.'
+      },
+      {
+        id: 'Q12', channel: 6, level: 'Thông hiểu', points: 15, time: 15,
+        question: 'Vì sao không được phép đặt loa hướng trực tiếp vào đầu thu của micro trong quá trình vận hành hệ thống?',
+        options: [
+          'Sóng âm từ loa làm quá tải màng rung, gây cháy cuộn dây bên trong micro.',
+          'Gây ra hiện tượng hồi tiếp âm thanh (lacxen), tạo tiếng hú rít làm ảnh hưởng nghiêm trọng đến hệ thống.',
+          'Làm triệt tiêu pha sóng âm, khiến giọng nói phát ra bị nhỏ và đứt quãng.',
+          'Gây nhiễu sóng vô tuyến giữa tay cầm micro không dây và bộ thu tín hiệu.'
+        ],
+        correct: 1,
+        explanation: 'Âm thanh từ loa lọt ngược vào micro tạo vòng lặp khuếch đại liên tục gọi là hiện tượng lacxen gây tiếng hú rít.'
+      },
+      {
+        id: 'Q13', channel: 7, level: 'Thông hiểu', points: 15, time: 15,
+        question: 'Khi điều chỉnh hệ thống tăng âm phục vụ giảng dạy lý thuyết trên lớp, thao tác nào sau đây giúp giọng nói của giáo viên rõ ràng, dễ nghe nhất?',
+        options: [
+          'Tăng tối đa nút Loudness (3S) và nâng cao dải tần số trầm (Bass).',
+          'Tắt chế độ làm vang nhân tạo (Echo) và giảm dải tần số sao cho tiếng nói dễ nghe nhất.',
+          'Bật chế độ Echo ở mức trung bình và tăng mạnh dải tần số cao (Treble).',
+          'Chỉnh nút Balance lệch hẳn về phía loa gần bục giảng nhất.'
+        ],
+        correct: 1,
+        explanation: 'Trong giảng dạy, cần tắt hoàn toàn Echo để tránh vang nhại và giảm bớt dải tần trầm/cao dư thừa giúp giọng nói rõ nét.'
+      },
+      {
+        id: 'Q14', channel: 8, level: 'Thông hiểu', points: 15, time: 15,
+        question: 'Trong quá trình bảo quản micro không dây sau khi kết thúc tiết dạy hoặc sự kiện ở trường, vì sao cần tháo pin ra khỏi tay cầm micro?',
+        options: [
+          'Để tránh hiện tượng tự động dò lại tần số sóng khi bật nguồn lần sau.',
+          'Để ngăn ngừa tình trạng pin chảy nước làm hỏng mạch điện bên trong micro.',
+          'Để bảo vệ màng rung và cuộn dây micro khỏi từ trường của pin.',
+          'Để tiết kiệm điện năng tiêu thụ cho bộ thu phát vô tuyến trung tâm.'
+        ],
+        correct: 1,
+        explanation: 'Tháo pin sau khi sử dụng giúp phòng tránh pin bị chảy nước/oxy hóa làm hỏng lò xo tiếp xúc và bo mạch bên trong micro.'
+      },
+      {
+        id: 'Q15', channel: 9, level: 'Vận dụng', points: 25, time: 25,
+        question: 'Một máy tăng âm hội trường có thông số trạm đấu loa: trở kháng ra tối thiểu 4Ω, công suất ra danh định 200W/kênh. Phương án chọn loa nào sau đây phù hợp nhất cho mỗi kênh?',
+        options: [
+          'Loa có trở kháng 2Ω, công suất 250W.',
+          'Loa có trở kháng 4Ω, công suất 150W.',
+          'Loa có trở kháng 8Ω, công suất 250W.',
+          'Loa có trở kháng 4Ω, công suất 100W.'
+        ],
+        correct: 2,
+        explanation: 'Loa 8Ω (≥ 4Ω) và 250W (≥ 200W) thỏa mãn đồng thời cả hai điều kiện an toàn về trở kháng và công suất.'
+      },
+      {
+        id: 'Q16', channel: 10, level: 'Vận dụng', points: 25, time: 25,
+        question: 'Trước khi bật công tắc nguồn (POWER) của máy tăng âm để chuẩn bị tiết học có kết hợp trình chiếu video từ laptop, giáo viên cần thiết lập vị trí các chiết áp ban đầu như thế nào?',
+        options: [
+          'MASTER Volume ở mức 0; Volume của MIC và MUSIC ở mức trung bình (chính giữa); các nút âm sắc (LO, MID, HI) và BAL ở chính giữa.',
+          'MASTER Volume ở mức trung bình; Volume của MIC và MUSIC ở mức 0; các nút âm sắc vặn về mức thấp nhất (-15).',
+          'Tất cả các núm MASTER Volume, MIC Volume, MUSIC Volume đều vặn về mức 0; nút BAL lệch sang trái (L5).',
+          'MASTER Volume ở mức tối đa; Volume của MIC và MUSIC ở mức 0 để thử độ nhiễu nền của loa.'
+        ],
+        correct: 0,
+        explanation: 'Quy chuẩn thiết lập ban đầu: MASTER VOL về 0, MIC/MUSIC VOL ở chính giữa (trung bình), BAL và các núm âm sắc LO/MID/HI ở vị trí chính giữa.'
+      },
+      {
+        id: 'Q17', channel: 11, level: 'Vận dụng', points: 25, time: 25,
+        question: 'Trong giờ dạy sử dụng hệ thống Stereo 2 loa treo hai bên bảng, âm thanh phát ra bị mỏng, thiếu độ ấm và mất hẳn tiếng trầm dù đã tăng LO. Nguyên nhân kỹ thuật nào có khả năng cao nhất?',
+        options: [
+          'Dây cáp tín hiệu 3.5mm nối từ laptop sang tăng âm bị cắm lỏng một đầu.',
+          'Hai loa được đấu ngược cực tính (+/-) với nhau so với trạm đấu loa trên tăng âm, gây triệt tiêu sóng âm tần số thấp.',
+          'Micro không dây đang sắp hết pin nên làm suy giảm dải tần số thấp của toàn hệ thống.',
+          'Nút chọn nguồn nhạc đầu vào (A/B) đang bật sai chế độ so với cổng cắm thực tế.'
+        ],
+        correct: 1,
+        explanation: 'Khi hệ thống từ 2 loa trở lên bị đấu ngược cực tính (+/-), sóng âm từ hai loa sẽ ngược pha và triệt tiêu lẫn nhau, đặc biệt ở dải âm trầm.'
+      },
+      {
+        id: 'Q18', channel: 12, level: 'Vận dụng', points: 25, time: 25,
+        question: 'Khi tổ chức sinh hoạt ngoại khóa có tiết mục văn nghệ (hát trên nền nhạc máy tính) bằng tăng âm lớp học, giáo viên cần điều chỉnh khác với khi giảng bài ở điểm nào?',
+        options: [
+          'Tắt hoàn toàn dải tần số trung (MID) để nhạc nền không lấn át giọng hát của học sinh.',
+          'Nâng nhẹ dải tần số thấp (Bass) và cao (Treble), đồng thời mở chế độ Echo với độ trễ và lặp lại vừa đủ để tạo độ mượt mà.',
+          'Vặn chiết áp MUSIC Volume lên mức tối đa và giữ MIC Volume ở mức thấp nhất để tạo hiệu ứng âm thanh vòm.',
+          'Gạt nút Selector của khối Echo sang chế độ MONO và khóa toàn bộ các nút chỉnh âm sắc của khối MUSIC.'
+        ],
+        correct: 1,
+        explanation: 'Trong sinh hoạt văn nghệ, cần nâng nhẹ Bass/Treble cho sinh động, mở Echo vừa đủ mượt mà và cân bằng âm lượng nhạc – micro.'
+      },
+      {
+        id: 'Q19', channel: 13, level: 'Vận dụng', points: 25, time: 25,
+        question: 'Lớp học hiện đại dùng Smart TV hoặc màn hình tương tác chỉ có cổng xuất âm thanh số (Optical/HDMI ARC) hoặc Bluetooth, trong khi tăng âm của trường chỉ có cổng vào RCA. Giải pháp nào khả thi và ổn định nhất?',
+        options: [
+          'Dùng dây cáp chuyển đổi trực tiếp từ cổng USB của tivi sang đầu RCA của tăng âm.',
+          'Sử dụng bộ chuyển đổi tín hiệu âm thanh số sang tương tự (bộ giải mã DAC) hoặc bộ thu Bluetooth gắn vào cổng Line In (RCA) của tăng âm.',
+          'Cắm trực tiếp dây tín hiệu từ cổng xuất âm thanh của tivi vào lỗ cắm MIC 1 ở mặt trước tăng âm.',
+          'Nối song song dây từ trạm đấu loa của tăng âm vào cổng HDMI của tivi thông minh.'
+        ],
+        correct: 1,
+        explanation: 'Cần dùng bộ chuyển đổi số sang tương tự (DAC Optical/HDMI ARC sang RCA) hoặc bộ thu Bluetooth cắm vào cổng Line In (MUSIC) của tăng âm.'
+      },
+      {
+        id: 'Q20', channel: 14, level: 'Vận dụng', points: 25, time: 25,
+        question: 'Giáo viên dùng micro không dây bị chập chờn dù cách tủ thiết bị 5m và pin đầy. Quan sát thấy giáo viên nắm tay trùm lên đuôi micro và đặt đầu thu sóng bên trong tủ sắt đóng kín. Cách khắc phục triệt để là gì?',
+        options: [
+          'Vặn tăng tối đa chiết áp GAIN và VOL của khối MIC trên tăng âm để kích sóng thu mạnh hơn.',
+          'Thay đổi tư thế cầm vào thân giữa micro (tránh che ăng-ten ở đuôi) và đưa bộ thu sóng ra vị trí thông thoáng, không bị tủ kim loại che chắn.',
+          'Chuyển sang sử dụng cáp audio 3.5mm nối trực tiếp từ đáy micro không dây vào cổng Line In của tăng âm.',
+          'Tháo bỏ đai cao su chống lăn ở đầu micro để giảm nhiễu điện từ xung quanh đầu thu âm.'
+        ],
+        correct: 1,
+        explanation: 'Không nắm tay che phần ăng-ten ở đuôi micro và phải đặt bộ thu vô tuyến ở vị trí thông thoáng, tránh lồng kim loại cản sóng.'
+      }
+    ];
+
+    const ROUND3_CASES = [
+      {
+        id: 'C1', code: 'HỒ SƠ #01', title: 'Xử lý tiếng hú rít (Lacxen) & tiếng nổ "bụp"',
+        context: 'Trong tiết Tin học có 2 loa treo hai góc trên bảng và micro không dây. Khi giáo viên bật micro di chuyển lại gần bảng tương tác thì loa hú rít chói tai. Sau đó, khi cắm dây cáp 3.5mm từ laptop vào cổng Line In thì loa phát ra tiếng "bụp" rất lớn.',
+        requirements: '1. Phân tích nguyên nhân kỹ thuật gây ra hai hiện tượng trên.
+2. Đề xuất quy trình thao tác chuẩn để khắc phục và phòng tránh triệt để.',
+        answer: '1. Nguyên nhân:
+• Tiếng hú rít (lacxen): Đầu thu micro hướng trực tiếp vào vùng phủ sóng của loa treo tường hoặc khoảng cách quá gần kết hợp độ lợi MIC/HI lớn tạo vòng lặp hồi tiếp âm.
+• Tiếng "bụp" lớn: Cắm giắc tín hiệu từ laptop vào Line In khi chiết áp âm lượng (MUSIC VOL / MASTER VOL) chưa vặn về 0, gây xung điện tiếp xúc biên độ lớn.
+
+2. Khắc phục & Phòng tránh:
+• Điều chỉnh góc loa hướng chếch xuống khu vực bàn học sinh, không hướng micro về phía loa.
+• Tắt hoàn toàn hiệu ứng Echo khi giảng bài, giảm bớt dải tần cao (HI) của MIC.
+• Luôn vặn chiết áp âm lượng về mức 0 trước khi cắm/rút micro hoặc dây tín hiệu máy tính, sau đó mới tăng dần từ từ.'
+      },
+      {
+        id: 'C2', code: 'HỒ SƠ #02', title: 'Thẩm định thông số & tư vấn lắp đặt không gian',
+        context: 'Nhà trường cần lắp đặt âm thanh cho Phòng học A (50 m²) và Hội trường B (200 m²). Trong kho có sẵn 1 tăng âm công suất danh định 250W/kênh, trở kháng ra 4–16Ω và 1 cặp loa thùng ghi thông số P = 300W, Z = 8Ω.',
+        requirements: '1. Đánh giá tính tương thích kỹ thuật nếu ghép cặp loa sẵn có với chiếc tăng âm trong kho.
+2. Tư vấn lựa chọn cấu hình hệ thống (chế độ Mono/Stereo, thiết bị, cách bố trí loa) cho từng không gian A và B.',
+        answer: '1. Đánh giá tương thích:
+• Công suất: P(loa) = 300W > P(ra tăng âm) = 250W (thỏa mãn P_loa ≥ P_ampli).
+• Trở kháng: Z(loa) = 8Ω nằm trong dải 4–16Ω và ≥ 4Ω (thỏa mãn Z_loa ≥ Z_ampli).
+→ Kết luận: Hoàn toàn tương thích để ghép nối (chú ý đấu đúng cực tính +/-).
+
+2. Tư vấn cấu hình:
+• Phòng học 50 m²: Dùng chế độ MONO (hoặc máy trợ giảng không dây) để tín hiệu đồng nhất mọi vị trí; treo 2 loa phía trên bảng, cao hơn đầu người và hướng xuống dưới.
+• Hội trường 200 m²: Tận dụng bộ tăng âm 250W + loa 300W kết hợp Mixer và 2 micro không dây UHF (dán nhãn màu, lắp đai chống lăn); chạy chế độ Stereo phục vụ văn nghệ, đặt loa đối xứng hai bên sân khấu.'
+      },
+      {
+        id: 'C3', code: 'HỒ SƠ #03', title: 'Kết nối đa phương tiện hiện đại với ampli truyền thống',
+        context: 'Trong tiết thao giảng số, giáo viên dùng đồng thời Laptop đời mới (chỉ có cổng USB-C và HDMI, không có cổng 3.5mm), Smartphone (có cổng 3.5mm) và 2 micro không dây. Tăng âm của lớp chỉ có 2 cổng MIC mặt trước và 2 cổng nhạc MUSIC A, MUSIC B (chuẩn RCA bông sen) ở mặt sau.',
+        requirements: '1. Thiết kế phương án kết nối tất cả các nguồn âm thanh trên vào hệ thống tăng âm hiện có.
+2. Trình bày thao tác trên mặt trước tăng âm để chuyển đổi linh hoạt giữa âm thanh từ laptop và điện thoại.',
+        answer: '1. Phương án kết nối phần cứng:
+• Smartphone: Dùng cáp 3.5mm sang 2 đầu RCA (trắng – đỏ), cắm đúng màu Trái (Trắng) – Phải (Đỏ) vào cổng MUSIC A.
+• Laptop USB-C: Dùng cáp chuyển USB-C sang 3.5mm (hoặc USB DAC) nối với dây 3.5mm–RCA cắm vào cổng MUSIC B (hoặc dùng bộ thu Bluetooth gắn vào MUSIC B).
+• 2 Micro không dây: Cắm dây tín hiệu từ bộ thu vào cổng MIC 1/MIC 2 mặt trước; đặt bộ thu nơi thông thoáng.
+
+2. Thao tác chuyển đổi:
+• Sử dụng nút chọn tín hiệu đầu vào A/B (Selector A/B) trên khối MUSIC mặt trước tăng âm để chuyển nhanh giữa kênh A (điện thoại) và kênh B (laptop); giảm nhẹ MUSIC VOL trước khi bấm chuyển.'
+      },
+      {
+        id: 'C4', code: 'HỒ SƠ #04', title: 'Chẩn đoán lỗi thiết bị sau nghỉ hè & chuẩn bảo quản',
+        context: 'Đầu năm học mới, hệ thống âm thanh phòng hội đồng gặp 3 hiện tượng: (1) Nói micro có dây phát tiếng "lẹt xẹt", lúc có lúc mất khi cử động dây; (2) Một bên loa bị rè, nghẹt tiếng dù đã đổi kênh L/R trên tăng âm; (3) Giáo viên gõ mạnh tay vào đầu lưới micro để thử tiếng.',
+        requirements: '1. Xác định nguyên nhân dẫn đến Hiện tượng 1 và Hiện tượng 2.
+2. Nhận xét hành động ở Hiện tượng 3 và nêu quy chuẩn thử micro, bảo quản hệ thống.',
+        answer: '1. Nguyên nhân sự cố:
+• Hiện tượng 1: Tín hiệu micro rất nhỏ (vài mV) nên nhạy cảm tiếp xúc; sau nghỉ hè đầu giắc 6.5mm bị oxy hóa, lỏng tiếp xúc hoặc đứt ngầm lõi dây.
+• Hiện tượng 2: Lỗi tại chính thùng loa đó; do ẩm mốc lâu ngày làm côn loa bị gỉ sét gây kẹt côn trong khe từ, hoặc màng loa bị vật tỳ làm biến dạng/rách.
+
+2. Nhận xét & Quy chuẩn bảo quản:
+• Hành động gõ mạnh vào đầu micro là SAI kỹ thuật vì màng rung và cuộn dây rất mỏng, dễ biến dạng hoặc hỏng micro. Khi thử chỉ nên nói đếm nhẹ ("1, 2, 3..." hoặc "Alo").
+• Bảo quản: Đặt loa nơi khô ráo tránh gỉ côn, không để vật tỳ vào màng loa, tháo pin micro không dây sau khi dùng và vệ sinh định kỳ lưới/mút lọc gió.'
+      },
+      {
+        id: 'C5', code: 'HỒ SƠ #05', title: 'Quy trình vận hành & tắt hệ thống trong lễ chào cờ',
+        context: 'Một sinh viên thực tập phụ trách âm thanh lễ chào cờ đầu tuần dự định: bật công tắc nguồn tăng âm trước rồi mới cắm dây micro và lấy nhạc từ điện thoại; giữ nguyên một mức chỉnh duy nhất cho cả phát biểu lẫn hát múa; và kết thúc buổi lễ thì ngắt ngay aptomat tổng.',
+        requirements: '1. Chỉ ra những sai sót kỹ thuật trong dự định của sinh viên và hậu quả có thể xảy ra.
+2. Xây dựng lại quy trình vận hành chuẩn 4 bước từ lúc bật máy đến khi tắt máy.',
+        answer: '1. Các sai sót & hậu quả:
+• Bật nguồn trước khi cắm thiết bị: Gây xung điện tiếp xúc lớn dễ làm hỏng tầng công suất hoặc cháy loa.
+• Dùng chung 1 cấu hình âm thanh: Để Echo khi phát biểu làm giọng nói vang nhại khó nghe; tắt Echo khi hát múa làm nhạc khô cứng.
+• Ngắt aptomat đột ngột khi chưa hạ âm lượng: Tạo xung nổ lớn ra loa, giảm tuổi thọ thiết bị.
+
+2. Quy trình chuẩn 4 bước:
+• Bước 1 (Chuẩn bị): Cắm chắc dây loa (đúng cực, không đoản mạch), dây micro, nhạc; vặn MASTER VOL về 0, đưa BAL và LO/MID/HI về giữa rồi mới bật POWER.
+• Bước 2 (Phát biểu): Tắt hoàn toàn ECHO, tăng dần MASTER VOL và MIC VOL vừa nghe, giảm nhẹ LO/HI cho tiếng rõ.
+• Bước 3 (Văn nghệ): Mở ECHO (chỉnh VOL, RPT, DLY vừa mượt), nâng nhẹ Bass/Treble của MUSIC, cân đối nhạc và mic.
+• Bước 4 (Tắt máy): Vặn toàn bộ chiết áp âm lượng về 0 → tắt công tắc nguồn tăng âm → ngắt điện tổng → tháo pin micro.'
+      }
+    ];
+
+    // ==========================================
+    // 3. TRẠNG THÁI ỨNG DỤNG & BỘ TẠO ÂM THANH
+    // ==========================================
+    let state = {
+      role: null, // 'host' | 'player'
+      mode: 'cloud', // 'cloud' | 'local'
+      roomCode: '',
+      myTeamId: null,
+      unsubscribeRoom: null,
+      roomData: null,
+      localTimerInterval: null,
+      soundEnabled: true,
+      lastLoudnessChannel: [4, 11] // 2 nút ngẫu nhiên nhân đôi điểm ở Vòng 2
+    };
+
+    // Web Audio API Synthesizer
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.15, vol = 0.12) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    window.toggleSound = () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+    };
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-900/95 border-rose-400 text-rose-100'
+        : type === 'success'
+        ? 'bg-emerald-900/95 border-emerald-400 text-emerald-100'
+        : 'bg-pink-900/95 border-pink-400 text-pink-100';
+      el.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold backdrop-blur-md transition-all ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // ==========================================
+    // 4. TIỆN ÍCH MÃ PHÒNG & ĐIỀU HƯỚNG VIEW
+    // ==========================================
+    window.normalizeRoomCode = (raw) => {
+      return (raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    };
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function switchView(viewId) {
+      ['viewLanding', 'viewHostLobby', 'viewHostGame', 'viewPlayer', 'viewPodium'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+    }
+
+    window.resetToHome = () => {
+      if (state.unsubscribeRoom) {
+        state.unsubscribeRoom();
+        state.unsubscribeRoom = null;
+      }
+      if (state.localTimerInterval) {
+        clearInterval(state.localTimerInterval);
+      }
+      state.role = null;
+      state.roomData = null;
+      switchView('viewLanding');
+    };
+
+    function getRoomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+    }
+
+    async function syncRoomState(newStatePatch) {
+      if (state.mode === 'cloud' && isCloudReady && state.roomCode) {
+        try {
+          await updateDoc(getRoomDocRef(state.roomCode), newStatePatch);
+        } catch (err) {
+          console.error("Sync error:", err);
+          showToast("Lỗi đồng bộ dữ liệu lên máy chủ!", "error");
+        }
+      } else {
+        // Local mode merge
+        state.roomData = applyDotPatch({ ...state.roomData }, newStatePatch);
+        renderHostUI();
+      }
+    }
+
+    function applyDotPatch(target, patch) {
+      for (const [key, val] of Object.entries(patch)) {
+        if (key.includes('.')) {
+          const parts = key.split('.');
+          let curr = target;
+          for (let i = 0; i < parts.length - 1; i++) {
+            if (!curr[parts[i]]) curr[parts[i]] = {};
+            curr = curr[parts[i]];
+          }
+          curr[parts[parts.length - 1]] = val;
+        } else {
+          target[key] = val;
+        }
+      }
+      return target;
+    }
+
+    // ==========================================
+    // 5. KHỞI TẠO PHÒNG HOST & QR CODE
+    // ==========================================
+    window.createHostRoom = async () => {
+      playTone(520, 'triangle', 0.15);
+      const code = generateRoomCode();
+      state.role = 'host';
+      state.mode = isCloudReady ? 'cloud' : 'local';
+      state.roomCode = code;
+
+      // Chọn ngẫu nhiên 2 kênh may mắn Loudness 3S trong 14 kênh
+      const ch1 = Math.floor(Math.random() * 8) + 1;
+      const ch2 = Math.floor(Math.random() * 6) + 9;
+      state.lastLoudnessChannel = [ch1, ch2];
+
+      const initialRoom = {
+        roomCode: code,
+        status: 'lobby', // 'lobby' | 'playing' | 'podium'
+        round: 1,
+        qIndex: 0,
+        subStage: 'question', // 'question' | 'board' | 'steal'
+        revealed: false,
+        timerDuration: 10,
+        timerEndAt: 0,
+        activeTeamId: null,
+        stealWinnerTeamId: null,
+        completedChannels: [],
+        completedCases: [],
+        loudnessChannels: [ch1, ch2],
+        teamsMap: {},
+        answersMap: {},
+        caseSubmissionsMap: {},
+        createdAt: Date.now()
+      };
+
+      if (state.mode === 'cloud') {
+        try {
+          await setDoc(getRoomDocRef(code), initialRoom);
+          subscribeToRoom(code);
+        } catch (err) {
+          console.error(err);
+          showToast("Không ghi được lên Firestore, chuyển sang chế độ Nội bộ!", "error");
+          state.mode = 'local';
+          state.roomData = initialRoom;
+          renderHostUI();
+        }
+      } else {
+        state.roomData = initialRoom;
+        renderHostUI();
+      }
+
+      switchView('viewHostLobby');
+      renderRoomQR(code);
+      showToast(`Đã tạo phòng ${code}! Quét mã QR để tham gia.`, 'success');
+    };
+
+    window.startLocalOfflineMode = () => {
+      state.mode = 'local';
+      isCloudReady = false;
+      updateConnBadge('offline', 'Chế độ Nội bộ (1 Máy chiếu)');
+      createHostRoom();
+      // Tạo sẵn 4 đội mặc định cho tiện
+      const defaults = [
+        { name: 'Đội Ampli 01', avatar: '🎧' },
+        { name: 'Đội Mixer 02', avatar: '🎚️' },
+        { name: 'Đội Stereo 03', avatar: '🔊' },
+        { name: 'Đội Micro 04', avatar: '🎤' }
+      ];
+      defaults.forEach((d, idx) => {
+        const tid = 'team_local_' + (idx + 1);
+        state.roomData.teamsMap[tid] = {
+          id: tid,
+          name: d.name,
+          avatar: d.avatar,
+          score: 100,
+          joinedAt: Date.now() + idx
+        };
+      });
+      renderHostUI();
+    };
+
+    function renderRoomQR(code) {
+      document.getElementById('hostRoomCodeDisplay').textContent = code;
+      const qrBox = document.getElementById('qrcodeContainer');
+      qrBox.innerHTML = '';
+
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const inviteUrl = `${baseUrl}?room=${code}&role=player`;
+
+      try {
+        new QRCode(qrBox, {
+          text: inviteUrl,
+          width: 190,
+          height: 190,
+          colorDark: '#831843',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        const img = document.createElement('img');
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(inviteUrl)}`;
+        img.alt = 'QR Code';
+        img.className = 'w-[190px] h-[190px]';
+        qrBox.appendChild(img);
+      }
+    }
+
+    window.copyInviteLink = () => {
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const inviteUrl = `${baseUrl}?room=${state.roomCode}&role=player`;
+      navigator.clipboard?.writeText(inviteUrl);
+      showToast('Đã sao chép đường dẫn mời vào bộ nhớ tạm!', 'success');
+    };
+
+    window.copyRoomCode = () => {
+      navigator.clipboard?.writeText(state.roomCode);
+      showToast(`Đã sao chép mã phòng: ${state.roomCode}`, 'success');
+    };
+
+    window.addManualTeamInLobby = async () => {
+      const teams = Object.values(state.roomData?.teamsMap || {});
+      const idx = teams.length + 1;
+      const icons = ['🎧', '🎤', '🔊', '🎸', '🎹', '📻'];
+      const tid = 'team_manual_' + Date.now();
+      const newTeam = {
+        id: tid,
+        name: `Đội Kỹ Thuật ${idx}`,
+        avatar: icons[(idx - 1) % icons.length],
+        score: 100,
+        joinedAt: Date.now()
+      };
+      await syncRoomState({ [`teamsMap.${tid}`]: newTeam });
+      playTone(600, 'sine', 0.1);
+    };
+
+    window.removeTeamInLobby = async (tid) => {
+      if (!state.roomData?.teamsMap) return;
+      const copy = { ...state.roomData.teamsMap };
+      delete copy[tid];
+      await syncRoomState({ teamsMap: copy });
+    };
+
+    // ==========================================
+    // 6. THAM GIA PHÒNG CHO PLAYER (ĐIỆN THOẠI)
+    // ==========================================
+    window.joinPlayerRoom = async () => {
+      const code = normalizeRoomCode(document.getElementById('joinRoomInput').value);
+      const name = (document.getElementById('joinNameInput').value || '').trim();
+      const avatar = document.getElementById('joinAvatarInput').value || '🎧';
+
+      if (code.length !== 6) {
+        showToast('Vui lòng nhập đúng Mã Phòng gồm 6 ký tự!', 'error');
+        return;
+      }
+      if (!name) {
+        showToast('Vui lòng nhập Tên Đội Chơi của bạn!', 'error');
+        return;
+      }
+      if (!isCloudReady) {
+        showToast('Chưa kết nối được máy chủ đám mây. Hãy kiểm tra mạng Internet!', 'error');
+        return;
+      }
+
+      try {
+        const roomRef = getRoomDocRef(code);
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          showToast(`Không tìm thấy phòng có mã ${code}! Hãy kiểm tra lại.`, 'error');
+          return;
+        }
+
+        const tid = 'player_' + (auth?.currentUser?.uid || Math.random().toString(36).slice(2, 10));
+        state.role = 'player';
+        state.mode = 'cloud';
+        state.roomCode = code;
+        state.myTeamId = tid;
+
+        const existingTeams = snap.data().teamsMap || {};
+        const teamObj = existingTeams[tid] || {
+          id: tid,
+          name: name,
+          avatar: avatar,
+          score: 100,
+          joinedAt: Date.now()
+        };
+        teamObj.name = name;
+        teamObj.avatar = avatar;
+
+        await updateDoc(roomRef, {
+          [`teamsMap.${tid}`]: teamObj
+        });
+
+        document.getElementById('playerAvatarBadge').textContent = avatar;
+        document.getElementById('playerNameLabel').textContent = name;
+        document.getElementById('playerRoomLabel').textContent = code;
+
+        subscribeToRoom(code);
+        switchView('viewPlayer');
+        playTone(660, 'triangle', 0.2);
+        showToast(`Đã vào phòng ${code} thành công!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi khi tham gia phòng. Vui lòng thử lại!', 'error');
+      }
+    };
+
+    // ==========================================
+    // 7. ĐỒNG BỘ REALTIME LISTENER (ONSNAPSHOT)
+    // ==========================================
+    function subscribeToRoom(code) {
+      if (state.unsubscribeRoom) state.unsubscribeRoom();
+      state.unsubscribeRoom = onSnapshot(getRoomDocRef(code), (snap) => {
+        if (!snap.exists()) return;
+        state.roomData = snap.data();
+        if (state.role === 'host') {
+          renderHostUI();
+        } else if (state.role === 'player') {
+          renderPlayerUI();
+        }
+      });
+    }
+
+    // ==========================================
+    // 8. ĐIỀU KHIỂN LUỒNG TRÒ CHƠI (HOST LOGIC)
+    // ==========================================
+    function getSortedTeams() {
+      const map = state.roomData?.teamsMap || {};
+      return Object.values(map).sort((a, b) => a.joinedAt - b.joinedAt);
+    }
+
+    window.hostStartRound1 = async () => {
+      const teams = getSortedTeams();
+      if (teams.length === 0) {
+        showToast('Cần ít nhất 1 đội chơi trong phòng trước khi bắt đầu!', 'error');
+        return;
+      }
+      playTone(587, 'triangle', 0.2);
+      const q = ROUND1_QUESTIONS[0];
+      await syncRoomState({
+        status: 'playing',
+        round: 1,
+        qIndex: 0,
+        subStage: 'question',
+        revealed: false,
+        answersMap: {},
+        timerDuration: q.time,
+        timerEndAt: getSyncedNow() + q.time * 1000
+      });
+      switchView('viewHostGame');
+    };
+
+    window.hostJumpToRound = async (roundNum) => {
+      const teams = getSortedTeams();
+      const firstTeamId = teams[0]?.id || null;
+      if (roundNum === 1) {
+        const q = ROUND1_QUESTIONS[0];
+        await syncRoomState({
+          status: 'playing',
+          round: 1,
+          qIndex: 0,
+          subStage: 'question',
+          revealed: false,
+          answersMap: {},
+          timerDuration: q.time,
+          timerEndAt: getSyncedNow() + q.time * 1000
+        });
+      } else if (roundNum === 2) {
+        await syncRoomState({
+          status: 'playing',
+          round: 2,
+          qIndex: 0,
+          subStage: 'board',
+          revealed: false,
+          answersMap: {},
+          activeTeamId: state.roomData?.activeTeamId || firstTeamId,
+          stealWinnerTeamId: null,
+          timerDuration: 15,
+          timerEndAt: 0
+        });
+      } else if (roundNum === 3) {
+        await syncRoomState({
+          status: 'playing',
+          round: 3,
+          qIndex: 0,
+          subStage: 'board',
+          revealed: false,
+          caseSubmissionsMap: {},
+          activeTeamId: state.roomData?.activeTeamId || firstTeamId,
+          timerDuration: 180,
+          timerEndAt: 0
+        });
+      }
+    };
+
+    window.hostSelectActiveTeam = async (tid) => {
+      playTone(440, 'sine', 0.08);
+      await syncRoomState({ activeTeamId: tid });
+    };
+
+    window.hostAdjustTeamScore = async (tid, delta) => {
+      const team = state.roomData?.teamsMap?.[tid];
+      if (!team) return;
+      const newScore = Math.max(0, (team.score || 0) + delta);
+      await syncRoomState({ [`teamsMap.${tid}.score`]: newScore });
+      triggerFloatingScore(tid, delta);
+    };
+
+    function triggerFloatingScore(tid, delta) {
+      const card = document.getElementById(`score-card-${tid}`);
+      if (!card) return;
+      const badge = document.createElement('div');
+      badge.className = `score-float absolute -top-3 right-3 px-2.5 py-0.5 rounded-full text-xs font-black shadow-lg ${
+        delta >= 0 ? 'bg-emerald-400 text-black' : 'bg-rose-500 text-white'
+      }`;
+      badge.textContent = `${delta >= 0 ? '+' : ''}${delta} dB`;
+      card.appendChild(badge);
+      setTimeout(() => badge.remove(), 1350);
+    }
+
+    // Vòng 2: Mở kênh Mixer
+    window.hostOpenMixerChannel = async (idx) => {
+      const completed = state.roomData?.completedChannels || [];
+      if (completed.includes(idx)) return;
+      const q = ROUND2_QUESTIONS[idx];
+      playTone(523, 'triangle', 0.15);
+      await syncRoomState({
+        subStage: 'question',
+        qIndex: idx,
+        revealed: false,
+        answersMap: {},
+        stealWinnerTeamId: null,
+        timerDuration: q.time,
+        timerEndAt: getSyncedNow() + q.time * 1000
+      });
+    };
+
+    // Vòng 2: Mở cửa sổ cướp điểm 5s
+    window.hostOpenStealWindow = async () => {
+      playTone(784, 'sawtooth', 0.25);
+      await syncRoomState({
+        subStage: 'steal',
+        stealWinnerTeamId: null,
+        timerDuration: 5,
+        timerEndAt: getSyncedNow() + 5000
+      });
+      showToast('⚡ Đã mở chuông cướp điểm trong 5 giây!', 'info');
+    };
+
+    // Vòng 3: Mở hồ sơ sự cố
+    window.hostOpenCaseFile = async (idx) => {
+      const c = ROUND3_CASES[idx];
+      playTone(493, 'triangle', 0.15);
+      document.getElementById('chkCaseCrit1').checked = false;
+      document.getElementById('chkCaseCrit2').checked = false;
+      document.getElementById('caseModelAnswerBox').classList.add('hidden');
+      await syncRoomState({
+        subStage: 'question',
+        qIndex: idx,
+        revealed: false,
+        caseSubmissionsMap: {},
+        timerDuration: 180,
+        timerEndAt: getSyncedNow() + 180 * 1000
+      });
+    };
+
+    window.hostStartCustomTimer = async (seconds) => {
+      playTone(587, 'sine', 0.12);
+      await syncRoomState({
+        timerDuration: seconds,
+        timerEndAt: getSyncedNow() + seconds * 1000
+      });
+    };
+
+    window.toggleCaseAnswer = () => {
+      document.getElementById('caseModelAnswerBox').classList.toggle('hidden');
+    };
+
+    // Vòng 3: Chấm điểm tự động theo Barems
+    let lastCaseAwarded = 0;
+    window.applyCaseAutoScore = async () => {
+      const activeId = state.roomData?.activeTeamId;
+      if (!activeId) return;
+      const c1 = document.getElementById('chkCaseCrit1').checked ? 20 : 0;
+      const c2 = document.getElementById('chkCaseCrit2').checked ? 30 : 0;
+      const targetAward = c1 + c2;
+      const diff = targetAward - lastCaseAwarded;
+      lastCaseAwarded = targetAward;
+
+      if (diff !== 0) {
+        const team = state.roomData.teamsMap[activeId];
+        const newScore = Math.max(0, (team?.score || 0) + diff);
+        await syncRoomState({ [`teamsMap.${activeId}.score`]: newScore });
+        triggerFloatingScore(activeId, diff);
+        playTone(diff > 0 ? 660 : 330, 'triangle', 0.15);
+      }
+    };
+
+    window.awardRebuttalBonus = async () => {
+      const tid = document.getElementById('selRebuttalTeam').value;
+      if (!tid) {
+        showToast('Hãy chọn đội bổ sung ý đúng trước!', 'error');
+        return;
+      }
+      await hostAdjustTeamScore(tid, 10);
+      playTone(784, 'triangle', 0.2);
+      showToast('Đã thưởng +10 dB phản biện!', 'success');
+    };
+
+    // Chốt đáp án & Tự động cộng điểm Vòng 1 & Vòng 2
+    window.hostRevealAndAutoScore = async () => {
+      const d = state.roomData;
+      if (!d || d.revealed) return;
+
+      const teamsMap = { ...(d.teamsMap || {}) };
+      const answersMap = d.answersMap || {};
+
+      if (d.round === 1) {
+        const q = ROUND1_QUESTIONS[d.qIndex];
+        let rightCount = 0;
+        Object.values(teamsMap).forEach(team => {
+          const ans = answersMap[team.id];
+          if (ans && ans.choice === q.correct) {
+            team.score = (team.score || 0) + q.points;
+            rightCount++;
+            setTimeout(() => triggerFloatingScore(team.id, q.points), 150);
+          }
+        });
+        playTone(rightCount > 0 ? 784 : 300, 'triangle', 0.25);
+        await syncRoomState({
+          revealed: true,
+          timerEndAt: 0,
+          teamsMap: teamsMap
+        });
+        showToast(`Đã chốt đáp án! Có ${rightCount} đội trả lời đúng (+${q.points} dB).`, 'success');
+      } else if (d.round === 2) {
+        const q = ROUND2_QUESTIONS[d.qIndex];
+        const isLoudness = (d.loudnessChannels || []).includes(q.channel);
+        const finalPoints = isLoudness ? q.points * 2 : q.points;
+        const responderId = d.stealWinnerTeamId || d.activeTeamId;
+        const ans = responderId ? answersMap[responderId] : null;
+        const completed = Array.from(new Set([...(d.completedChannels || []), d.qIndex]));
+
+        if (ans && ans.choice === q.correct && responderId && teamsMap[responderId]) {
+          teamsMap[responderId].score = (teamsMap[responderId].score || 0) + finalPoints;
+          setTimeout(() => triggerFloatingScore(responderId, finalPoints), 150);
+          playTone(880, 'triangle', 0.3);
+          showToast(`Chính xác! ${teamsMap[responderId].name} nhận +${finalPoints} dB!`, 'success');
+        } else {
+          playTone(260, 'sawtooth', 0.3);
+          showToast('Chưa chính xác! Có thể mở Cướp điểm hoặc chuyển kênh.', 'error');
+        }
+
+        await syncRoomState({
+          revealed: true,
+          timerEndAt: 0,
+          teamsMap: teamsMap,
+          completedChannels: completed
+        });
+      }
+    };
+
+    // Chuyển bước tiếp theo
+    window.hostNextAction = async () => {
+      const d = state.roomData;
+      if (!d) return;
+      const teams = getSortedTeams();
+
+      if (d.round === 1) {
+        if (d.qIndex + 1 < ROUND1_QUESTIONS.length) {
+          const nextIdx = d.qIndex + 1;
+          const q = ROUND1_QUESTIONS[nextIdx];
+          await syncRoomState({
+            qIndex: nextIdx,
+            revealed: false,
+            answersMap: {},
+            timerDuration: q.time,
+            timerEndAt: getSyncedNow() + q.time * 1000
+          });
+        } else {
+          await hostJumpToRound(2);
+          showToast('Chuyển sang Vòng 2: Bàn Mixer 14 Kênh!', 'info');
+        }
+      } else if (d.round === 2) {
+        // Luân phiên đội giữ lượt
+        const curIdx = teams.findIndex(t => t.id === d.activeTeamId);
+        const nextTeamId = teams[(curIdx + 1) % teams.length]?.id || null;
+        const completed = d.completedChannels || [];
+        if (completed.length >= ROUND2_QUESTIONS.length) {
+          await hostJumpToRound(3);
+          showToast('Chuyển sang Vòng 3: Xử Lý Sự Cố Hiện Trường!', 'info');
+        } else {
+          await syncRoomState({
+            subStage: 'board',
+            revealed: false,
+            answersMap: {},
+            stealWinnerTeamId: null,
+            activeTeamId: nextTeamId,
+            timerEndAt: 0
+          });
+        }
+      } else if (d.round === 3) {
+        lastCaseAwarded = 0;
+        const completedCases = Array.from(new Set([...(d.completedCases || []), d.qIndex]));
+        const curIdx = teams.findIndex(t => t.id === d.activeTeamId);
+        const nextTeamId = teams[(curIdx + 1) % teams.length]?.id || null;
+
+        if (completedCases.length >= ROUND3_CASES.length) {
+          await hostFinishGame();
+        } else {
+          await syncRoomState({
+            subStage: 'board',
+            revealed: false,
+            completedCases: completedCases,
+            activeTeamId: nextTeamId,
+            timerEndAt: 0
+          });
+        }
+      }
+    };
+
+    window.hostFinishGame = async () => {
+      await syncRoomState({ status: 'podium', timerEndAt: 0 });
+      try {
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#ec4899', '#f43f5e', '#fbbf24'] });
+      } catch (e) {}
+    };
+
+    // ==========================================
+    // 9. TƯƠNG TÁC TỪ ĐIỆN THOẠI (PLAYER ACTIONS)
+    // ==========================================
+    window.playerSelectOption = async (choiceIdx) => {
+      const d = state.roomData;
+      if (!d || d.revealed) return;
+      if (d.timerEndAt > 0 && getSyncedNow() > d.timerEndAt) {
+        showToast('Đã hết thời gian trả lời!', 'error');
+        return;
+      }
+
+      // Kiểm tra quyền trả lời ở Vòng 2
+      if (d.round === 2) {
+        const allowedId = d.stealWinnerTeamId || d.activeTeamId;
+        if (allowedId !== state.myTeamId) {
+          showToast('Chưa tới lượt trả lời của đội bạn!', 'error');
+          return;
+        }
+      }
+
+      playTone(620, 'sine', 0.12);
+      await updateDoc(getRoomDocRef(state.roomCode), {
+        [`answersMap.${state.myTeamId}`]: {
+          choice: choiceIdx,
+          submittedAt: getSyncedNow()
+        }
+      });
+    };
+
+    window.playerPressSteal = async () => {
+      const d = state.roomData;
+      if (!d || d.subStage !== 'steal' || d.stealWinnerTeamId) return;
+      if (d.activeTeamId === state.myTeamId) return;
+
+      playTone(880, 'triangle', 0.25);
+      await updateDoc(getRoomDocRef(state.roomCode), {
+        subStage: 'question',
+        stealWinnerTeamId: state.myTeamId,
+        revealed: false,
+        answersMap: {},
+        timerDuration: 12,
+        timerEndAt: getSyncedNow() + 12000
+      });
+    };
+
+    window.playerSubmitCase = async () => {
+      const text = (document.getElementById('playerCaseInput').value || '').trim();
+      if (!text) {
+        showToast('Vui lòng nhập nội dung phương án trước khi gửi!', 'error');
+        return;
+      }
+      playTone(660, 'triangle', 0.15);
+      await updateDoc(getRoomDocRef(state.roomCode), {
+        [`caseSubmissionsMap.${state.myTeamId}`]: {
+          text: text,
+          submittedAt: getSyncedNow()
+        }
+      });
+      document.getElementById('playerCaseSentMsg').classList.remove('hidden');
+    };
+
+    // ==========================================
+    // 10. RENDER GIAO DIỆN HOST & PLAYER
+    // ==========================================
+    function renderHostUI() {
+      const d = state.roomData;
+      if (!d) return;
+
+      if (d.status === 'lobby') {
+        switchView('viewHostLobby');
+        renderHostLobby();
+      } else if (d.status === 'playing') {
+        switchView('viewHostGame');
+        renderHostGame();
+      } else if (d.status === 'podium') {
+        switchView('viewPodium');
+        renderPodium();
+      }
+    }
+
+    function renderHostLobby() {
+      const teams = getSortedTeams();
+      document.getElementById('lobbyTeamCount').textContent = teams.length;
+      const grid = document.getElementById('lobbyTeamsGrid');
+      if (teams.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-10 text-pink-300/60 text-sm border border-dashed border-pink-500/30 rounded-2xl">
+          Đang chờ các đội quét mã QR bằng điện thoại để vào phòng...
+        </div>`;
+        return;
+      }
+      grid.innerHTML = teams.map(t => `
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#12050c] border border-pink-500/30">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${t.avatar}</span>
+            <div>
+              <div class="font-extrabold text-sm text-white">${t.name}</div>
+              <div class="text-xs text-pink-400 font-bold">${t.score} dB</div>
+            </div>
+          </div>
+          <button onclick="removeTeamInLobby('${t.id}')" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg bg-rose-950/60">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderHostGame() {
+      const d = state.roomData;
+      const teams = getSortedTeams();
+
+      // 1. Scoreboard Cards
+      const sb = document.getElementById('hostScoreboard');
+      sb.innerHTML = teams.map(t => {
+        const isActive = (d.round >= 2) && ((d.stealWinnerTeamId || d.activeTeamId) === t.id);
+        return `
+          <div id="score-card-${t.id}" onclick="hostSelectActiveTeam('${t.id}')"
+            class="relative cursor-pointer rounded-2xl p-3 transition border ${
+              isActive
+                ? 'bg-pink-600/30 border-amber-400 shadow-lg shadow-pink-500/20'
+                : 'pink-glass border-pink-500/25 hover:border-pink-400/60'
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-2 truncate">
+                <span class="text-xl">${t.avatar}</span>
+                <span class="font-extrabold text-xs md:text-sm text-white truncate">${t.name}</span>
+              </div>
+              ${isActive ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">LƯỢT</span>' : ''}
+            </div>
+            <div class="mt-2 flex items-center justify-between">
+              <span class="text-lg md:text-xl font-black text-pink-300">${t.score} dB</span>
+              <div class="flex gap-1" onclick="event.stopPropagation()">
+                <button onclick="hostAdjustTeamScore('${t.id}', -5)" class="w-6 h-6 rounded bg-rose-950 hover:bg-rose-800 text-xs font-bold text-rose-200">-5</button>
+                <button onclick="hostAdjustTeamScore('${t.id}', 5)" class="w-6 h-6 rounded bg-emerald-950 hover:bg-emerald-800 text-xs font-bold text-emerald-200">+5</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Round Header
+      const roundBadge = document.getElementById('hostRoundBadge');
+      const roundTitle = document.getElementById('hostRoundTitle');
+      const roundSub = document.getElementById('hostRoundSubtitle');
+
+      const mixerBoard = document.getElementById('hostMixerBoard');
+      const casesBoard = document.getElementById('hostCasesBoard');
+      const qStage = document.getElementById('hostQuestionStage');
+
+      mixerBoard.classList.add('hidden');
+      casesBoard.classList.add('hidden');
+      qStage.classList.add('hidden');
+
+      if (d.round === 1) {
+        roundBadge.textContent = 'VÒNG 1';
+        roundTitle.textContent = 'KHỞI ĐỘNG – KIỂM TRA THIẾT BỊ';
+        roundSub.textContent = '6 Trạm Nhận biết • Tất cả các đội trả lời đồng loạt trên điện thoại (+10 dB/câu)';
+        qStage.classList.remove('hidden');
+        renderMCQStage(ROUND1_QUESTIONS[d.qIndex], false);
+      } else if (d.round === 2) {
+        roundBadge.textContent = 'VÒNG 2';
+        roundTitle.textContent = 'VƯỢT CHƯỚNG NGẠI VẬT – BÀN MIXER 14 KÊNH';
+        roundSub.textContent = '8 Kênh Thông hiểu (+15 dB) & 6 Kênh Vận dụng (+25 dB) • Tích hợp Nút Loudness 3S (x2)';
+        if (d.subStage === 'board') {
+          mixerBoard.classList.remove('hidden');
+          renderMixerBoard();
+        } else {
+          qStage.classList.remove('hidden');
+          renderMCQStage(ROUND2_QUESTIONS[d.qIndex], true);
+        }
+      } else if (d.round === 3) {
+        roundBadge.textContent = 'VÒNG 3';
+        roundTitle.textContent = 'VỀ ĐÍCH – XỬ LÝ SỰ CỐ HIỆN TRƯỜNG';
+        roundSub.textContent = '5 Hồ sơ sự cố thực tế • Thang điểm tối đa 50 dB + 10 dB Phản biện';
+        if (d.subStage === 'board') {
+          casesBoard.classList.remove('hidden');
+          renderCasesBoard();
+        } else {
+          qStage.classList.remove('hidden');
+          renderCaseStage(ROUND3_CASES[d.qIndex]);
+        }
+      }
+    }
+
+    function renderMixerBoard() {
+      const d = state.roomData;
+      const activeTeam = d.teamsMap?.[d.activeTeamId];
+      document.getElementById('mixerActiveTeamName').textContent = activeTeam ? `${activeTeam.avatar} ${activeTeam.name}` : 'Chưa chọn';
+      const completed = d.completedChannels || [];
+      const grid = document.getElementById('mixerChannelsGrid');
+
+      grid.innerHTML = ROUND2_QUESTIONS.map((q, idx) => {
+        const isDone = completed.includes(idx);
+        const isAdvanced = q.level === 'Vận dụng';
+        return `
+          <button onclick="hostOpenMixerChannel(${idx})" ${isDone ? 'disabled' : ''}
+            class="p-3.5 rounded-2xl border text-left transition flex flex-col justify-between ${
+              isDone
+                ? 'bg-white/5 border-white/10 opacity-40 cursor-not-allowed'
+                : isAdvanced
+                ? 'bg-rose-950/70 hover:bg-rose-900/80 border-rose-400/50 hover:scale-[1.03]'
+                : 'bg-pink-950/70 hover:bg-pink-900/80 border-pink-400/40 hover:scale-[1.03]'
+            }">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-pink-300">CH ${q.channel}</span>
+              <span class="text-xs font-bold ${isAdvanced ? 'text-amber-300' : 'text-pink-200'}">+${q.points}dB</span>
+            </div>
+            <div class="mt-2 text-xs font-semibold text-white/90">${q.level}</div>
+            <div class="mt-1 text-[10px] text-pink-300/70">${isDone ? '✓ Đã mở' : `⏱ ${q.time}s`}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCasesBoard() {
+      const d = state.roomData;
+      const activeTeam = d.teamsMap?.[d.activeTeamId];
+      document.getElementById('caseActiveTeamName').textContent = activeTeam ? `${activeTeam.avatar} ${activeTeam.name}` : 'Chưa chọn';
+      const completed = d.completedCases || [];
+      const grid = document.getElementById('casesGrid');
+
+      grid.innerHTML = ROUND3_CASES.map((c, idx) => {
+        const isDone = completed.includes(idx);
+        return `
+          <button onclick="hostOpenCaseFile(${idx})"
+            class="p-4 rounded-2xl border text-left transition flex flex-col justify-between ${
+              isDone
+                ? 'bg-emerald-950/30 border-emerald-500/30 opacity-75'
+                : 'bg-pink-950/70 hover:bg-pink-900/80 border-pink-400/50 hover:scale-[1.02]'
+            }">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 text-[10px] font-black">${c.code}</span>
+              <h5 class="font-extrabold text-sm text-white mt-2 leading-snug">${c.title}</h5>
+            </div>
+            <div class="mt-4 pt-2 border-t border-pink-500/20 flex items-center justify-between text-xs">
+              <span class="text-amber-300 font-bold">50 dB</span>
+              <span class="text-pink-300">${isDone ? '✓ Đã xử lý' : 'Mở hồ sơ →'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderMCQStage(q, isRound2) {
+      const d = state.roomData;
+      const teams = getSortedTeams();
+      const answersMap = d.answersMap || {};
+
+      document.getElementById('hostOptionsGrid').classList.remove('hidden');
+      document.getElementById('hostLiveSubmissions').classList.remove('hidden');
+      document.getElementById('hostCaseWorkspace').classList.add('hidden');
+      document.getElementById('btnRevealAndScore').classList.remove('hidden');
+      document.getElementById('btnCaseTimer3m').classList.add('hidden');
+      document.getElementById('btnCaseTimer2m').classList.add('hidden');
+
+      const isLoudness = isRound2 && (d.loudnessChannels || []).includes(q.channel);
+      document.getElementById('qLoudnessBadge').classList.toggle('hidden', !isLoudness);
+
+      if (!isRound2) {
+        document.getElementById('qTagBadge').textContent = `${q.tag} (+${q.points} dB)`;
+        document.getElementById('qTurnBadge').textContent = 'Tất cả các đội cùng trả lời';
+        document.getElementById('btnTriggerSteal').classList.add('hidden');
+      } else {
+        const responderId = d.stealWinnerTeamId || d.activeTeamId;
+        const responder = d.teamsMap?.[responderId];
+        document.getElementById('qTagBadge').textContent = `Kênh ${q.channel} • ${q.level} (+${isLoudness ? q.points * 2 : q.points} dB)`;
+        document.getElementById('qTurnBadge').textContent = d.subStage === 'steal'
+          ? '⚡ ĐANG MỞ CƯỚP ĐIỂM 5 GIÂY!'
+          : `Lượt trả lời: ${responder ? responder.avatar + ' ' + responder.name : '---'}`;
+        document.getElementById('btnTriggerSteal').classList.remove('hidden');
+      }
+
+      document.getElementById('hostQuestionText').textContent = q.question;
+
+      // Render 4 options
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('hostOptionsGrid').innerHTML = q.options.map((opt, idx) => {
+        let styleClass = 'bg-[#14060e] border-pink-500/30 text-pink-100';
+        if (d.revealed) {
+          if (idx === q.correct) {
+            styleClass = 'bg-emerald-900/60 border-emerald-400 text-white shadow-lg shadow-emerald-500/20';
+          } else {
+            styleClass = 'bg-[#14060e]/50 border-white/10 text-white/40';
+          }
+        }
+        return `
+          <div class="p-4 rounded-2xl border-2 flex items-start gap-3 transition ${styleClass}">
+            <span class="w-8 h-8 rounded-xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center font-black text-sm shrink-0">
+              ${letters[idx]}
+            </span>
+            <span class="text-sm md:text-base font-semibold pt-1">${opt}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Render submissions chips
+      const answeredCount = Object.keys(answersMap).length;
+      document.getElementById('submissionCountText').textContent = `${answeredCount}/${teams.length} đội đã gửi tín hiệu`;
+
+      document.getElementById('teamAnswersChips').innerHTML = teams.map(t => {
+        const ans = answersMap[t.id];
+        if (!ans) {
+          return `<span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-pink-300/60">${t.avatar} ${t.name}: Đang suy nghĩ...</span>`;
+        }
+        const letter = letters[ans.choice];
+        if (!d.revealed) {
+          return `<span class="px-3 py-1.5 rounded-xl bg-pink-500/25 border border-pink-400 text-xs font-bold text-pink-100">${t.avatar} ${t.name}: ✓ Đã chốt đáp án</span>`;
+        }
+        const isRight = ans.choice === q.correct;
+        return `<span class="px-3 py-1.5 rounded-xl border text-xs font-black ${
+          isRight ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-rose-500/25 border-rose-400 text-rose-200'
+        }">${t.avatar} ${t.name}: Chọn ${letter} ${isRight ? '✅' : '❌'}</span>`;
+      }).join('');
+
+      // Explanation
+      const expBox = document.getElementById('hostExplanationBox');
+      if (d.revealed) {
+        expBox.classList.remove('hidden');
+        document.getElementById('hostExplanationText').textContent = q.explanation;
+      } else {
+        expBox.classList.add('hidden');
+      }
+    }
+
+    function renderCaseStage(c) {
+      const d = state.roomData;
+      const teams = getSortedTeams();
+      const activeTeam = d.teamsMap?.[d.activeTeamId];
+
+      document.getElementById('hostOptionsGrid').classList.add('hidden');
+      document.getElementById('hostLiveSubmissions').classList.add('hidden');
+      document.getElementById('hostExplanationBox').classList.add('hidden');
+      document.getElementById('qLoudnessBadge').classList.add('hidden');
+      document.getElementById('btnRevealAndScore').classList.add('hidden');
+      document.getElementById('btnTriggerSteal').classList.add('hidden');
+
+      document.getElementById('hostCaseWorkspace').classList.remove('hidden');
+      document.getElementById('btnCaseTimer3m').classList.remove('hidden');
+      document.getElementById('btnCaseTimer2m').classList.remove('hidden');
+
+      document.getElementById('qTagBadge').textContent = `${c.code} • Xử lý tình huống (Tối đa 50 dB)`;
+      document.getElementById('qTurnBadge').textContent = `Đội thụ lý: ${activeTeam ? activeTeam.avatar + ' ' + activeTeam.name : '---'}`;
+      document.getElementById('hostQuestionText').textContent = `${c.title}: ${c.context}`;
+      document.getElementById('caseRequirementsText').textContent = c.requirements;
+      document.getElementById('caseModelAnswerBox').textContent = c.answer;
+
+      // Populate rebuttal select
+      const sel = document.getElementById('selRebuttalTeam');
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">-- Chọn đội bổ sung đúng --</option>` +
+        teams.filter(t => t.id !== d.activeTeamId).map(t => `<option value="${t.id}">${t.avatar} ${t.name}</option>`).join('');
+      sel.value = currentVal;
+
+      // Render submitted texts from phones
+      const subs = d.caseSubmissionsMap || {};
+      const subEntries = Object.entries(subs);
+      const listBox = document.getElementById('caseSubmissionsList');
+      if (subEntries.length === 0) {
+        listBox.innerHTML = `<div class="text-xs text-pink-300/60 italic col-span-2">Các đội có thể nhập tóm tắt phương án trên điện thoại để hiển thị tại đây...</div>`;
+      } else {
+        listBox.innerHTML = subEntries.map(([tid, item]) => {
+          const t = d.teamsMap?.[tid];
+          return `
+            <div class="p-3.5 rounded-2xl bg-[#160710] border border-pink-500/30 space-y-1">
+              <div class="text-xs font-extrabold text-pink-300">${t ? t.avatar + ' ' + t.name : 'Đội chơi'}:</div>
+              <div class="text-xs text-white whitespace-pre-line leading-relaxed">${item.text}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==========================================
+    // 11. RENDER GIAO DIỆN PLAYER (ĐIỆN THOẠI)
+    // ==========================================
+    function renderPlayerUI() {
+      const d = state.roomData;
+      if (!d) return;
+
+      const myTeam = d.teamsMap?.[state.myTeamId];
+      if (myTeam) {
+        document.getElementById('playerScoreLabel').textContent = `${myTeam.score} dB`;
+      }
+
+      const waitBox = document.getElementById('playerWaitingState');
+      const mcqBox = document.getElementById('playerMcqState');
+      const stealBox = document.getElementById('playerStealState');
+      const caseBox = document.getElementById('playerCaseState');
+
+      waitBox.classList.add('hidden');
+      mcqBox.classList.add('hidden');
+      stealBox.classList.add('hidden');
+      caseBox.classList.add('hidden');
+
+      if (d.status === 'lobby') {
+        document.getElementById('playerRoundLabel').textContent = 'Phòng chờ • Sẵn sàng';
+        waitBox.classList.remove('hidden');
+        return;
+      }
+
+      if (d.status === 'podium') {
+        document.getElementById('playerRoundLabel').textContent = 'Cuộc thi đã kết thúc';
+        waitBox.classList.remove('hidden');
+        waitBox.innerHTML = `
+          <div class="text-5xl">🏆</div>
+          <h4 class="text-xl font-extrabold text-white">Hoàn thành thử thách!</h4>
+          <p class="text-sm text-pink-200">Tổng điểm của đội bạn: <b class="text-amber-300 text-lg">${myTeam?.score || 100} dB</b></p>
+        `;
+        return;
+      }
+
+      // Playing state
+      if (d.round === 1 || (d.round === 2 && d.subStage === 'question')) {
+        mcqBox.classList.remove('hidden');
+        const q = d.round === 1 ? ROUND1_QUESTIONS[d.qIndex] : ROUND2_QUESTIONS[d.qIndex];
+        document.getElementById('playerRoundLabel').textContent = d.round === 1 ? 'Vòng 1 • Trả lời nhanh' : `Vòng 2 • Kênh ${q.channel}`;
+        document.getElementById('playerQBadge').textContent = d.round === 1 ? q.tag : `${q.level} (+${q.points} dB)`;
+        document.getElementById('playerQText').textContent = q.question;
+
+        const myAns = d.answersMap?.[state.myTeamId];
+        const letters = ['A', 'B', 'C', 'D'];
+        const canAnswerRound2 = d.round === 1 || ((d.stealWinnerTeamId || d.activeTeamId) === state.myTeamId);
+
+        document.getElementById('playerOptionsList').innerHTML = q.options.map((opt, idx) => {
+          const isSelected = myAns && myAns.choice === idx;
+          let btnStyle = 'bg-[#12050c] border-pink-500/40 text-white active:scale-95';
+          if (d.revealed) {
+            if (idx === q.correct) btnStyle = 'bg-emerald-600 border-emerald-300 text-white';
+            else if (isSelected) btnStyle = 'bg-rose-700 border-rose-400 text-white';
+            else btnStyle = 'bg-[#12050c]/50 border-white/10 text-white/40';
+          } else if (isSelected) {
+            btnStyle = 'bg-gradient-to-r from-pink-600 to-rose-600 border-pink-300 text-white shadow-lg';
+          }
+
+          return `
+            <button onclick="playerSelectOption(${idx})" ${(!canAnswerRound2 || d.revealed) ? 'disabled' : ''}
+              class="w-full p-4 rounded-2xl border-2 text-left flex items-center gap-3 transition ${btnStyle}">
+              <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center font-black text-base shrink-0">${letters[idx]}</span>
+              <span class="text-sm font-bold leading-snug">${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        const fb = document.getElementById('playerFeedbackBanner');
+        if (!canAnswerRound2 && !d.revealed) {
+          fb.classList.remove('hidden');
+          fb.className = 'p-3 rounded-2xl text-center text-xs font-bold bg-pink-950/80 text-pink-300 border border-pink-500/30';
+          fb.textContent = '⏳ Đang là lượt trả lời của đội bạn. Sẵn sàng cướp điểm nếu đội bạn trả lời sai!';
+        } else if (d.revealed) {
+          fb.classList.remove('hidden');
+          const isRight = myAns && myAns.choice === q.correct;
+          fb.className = isRight
+            ? 'p-3.5 rounded-2xl text-center text-sm font-extrabold bg-emerald-900/70 text-emerald-200 border border-emerald-400'
+            : 'p-3.5 rounded-2xl text-center text-sm font-extrabold bg-rose-900/70 text-rose-200 border border-rose-400';
+          fb.textContent = isRight ? '🎉 CHÍNH XÁC! Đã tự động cộng điểm!' : `Đáp án đúng là ${letters[q.correct]}`;
+        } else if (myAns) {
+          fb.classList.remove('hidden');
+          fb.className = 'p-3 rounded-2xl text-center text-xs font-bold bg-pink-500/20 text-pink-200 border border-pink-400/40';
+          fb.textContent = `✓ Đội bạn đã chọn đáp án ${letters[myAns.choice]}. Chờ Giảng viên chốt điểm!`;
+        } else {
+          fb.classList.add('hidden');
+        }
+      } else if (d.round === 2 && d.subStage === 'steal') {
+        document.getElementById('playerRoundLabel').textContent = 'Vòng 2 • Cơ hội Cướp điểm';
+        if (d.activeTeamId === state.myTeamId) {
+          waitBox.classList.remove('hidden');
+          waitBox.innerHTML = `<div class="text-4xl">😅</div><h4 class="font-extrabold text-white">Đội bạn vừa bỏ lỡ câu này!</h4><p class="text-xs text-pink-300">Các đội khác đang giành quyền cướp điểm...</p>`;
+        } else {
+          stealBox.classList.remove('hidden');
+        }
+      } else if (d.round === 2 && d.subStage === 'board') {
+        document.getElementById('playerRoundLabel').textContent = 'Vòng 2 • Chọn kênh Mixer';
+        waitBox.classList.remove('hidden');
+        waitBox.innerHTML = `<div class="text-4xl">🎛️</div><h4 class="font-extrabold text-white">Đang chọn kênh trên Bàn Mixer</h4><p class="text-xs text-pink-300">Quan sát màn hình chiếu để theo dõi lượt thi đấu.</p>`;
+      } else if (d.round === 3) {
+        if (d.subStage === 'board') {
+          document.getElementById('playerRoundLabel').textContent = 'Vòng 3 • Chọn Hồ sơ sự cố';
+          waitBox.classList.remove('hidden');
+          waitBox.innerHTML = `<div class="text-4xl">📁</div><h4 class="font-extrabold text-white">Đang chọn Hồ sơ sự cố</h4><p class="text-xs text-pink-300">Chuẩn bị thảo luận nhóm và gửi phương án xử lý.</p>`;
+        } else {
+          caseBox.classList.remove('hidden');
+          const c = ROUND3_CASES[d.qIndex];
+          document.getElementById('playerRoundLabel').textContent = `Vòng 3 • ${c.code}`;
+          document.getElementById('playerCaseTitle').textContent = `${c.code}: ${c.title}`;
+        }
+      }
+    }
+
+    function renderPodium() {
+      const teams = Object.values(state.roomData?.teamsMap || {}).sort((a, b) => b.score - a.score);
+      const list = document.getElementById('podiumList');
+      const medals = ['🥇', '🥈', '🥉'];
+      list.innerHTML = teams.map((t, idx) => `
+        <div class="pink-glass rounded-2xl p-4 flex items-center justify-between ${idx === 0 ? 'border-amber-400 pink-glow scale-[1.02]' : ''}">
+          <div class="flex items-center gap-4">
+            <span class="text-2xl font-black w-8">${medals[idx] || `#${idx + 1}`}</span>
+            <span class="text-3xl">${t.avatar}</span>
+            <div class="text-left">
+              <div class="font-black text-base md:text-lg text-white">${t.name}</div>
+              <div class="text-xs text-pink-300">${idx === 0 ? 'Bậc thầy Trang âm Sư phạm' : 'Kỹ thuật viên Âm thanh'}</div>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-pink-400">${t.score} dB</div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 12. VÒNG LẶP ĐỒNG HỒ THỜI GIAN THỰC (200ms)
+    // ==========================================
+    setInterval(() => {
+      const d = state.roomData;
+      if (!d || d.status !== 'playing') return;
+
+      const hostTimerEl = document.getElementById('hostTimerDisplay');
+      const hostBarEl = document.getElementById('hostTimerBar');
+      const playerTimerEl = document.getElementById('playerTimerLabel');
+      const playerBarEl = document.getElementById('playerTimerBar');
+
+      if (!d.timerEndAt || d.timerEndAt <= 0) {
+        if (hostTimerEl) hostTimerEl.textContent = '--s';
+        if (hostBarEl) hostBarEl.style.width = '100%';
+        if (playerTimerEl) playerTimerEl.textContent = '--s';
+        if (playerBarEl) playerBarEl.style.width = '100%';
+        return;
+      }
+
+      const remainMs = Math.max(0, d.timerEndAt - getSyncedNow());
+      const remainSec = Math.ceil(remainMs / 1000);
+      const totalMs = (d.timerDuration || 10) * 1000;
+      const pct = Math.min(100, Math.max(0, (remainMs / totalMs) * 100));
+
+      if (hostTimerEl) hostTimerEl.textContent = `${remainSec}s`;
+      if (hostBarEl) hostBarEl.style.width = `${pct}%`;
+      if (playerTimerEl) playerTimerEl.textContent = `${remainSec}s`;
+      if (playerBarEl) playerBarEl.style.width = `${pct}%`;
+    }, 200);
+
+    // ==========================================
+    // 13. TỰ ĐỘNG NHẬN DIỆN THAM SỐ URL KHI QUÉT QR
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initFirebaseEngine();
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = normalizeRoomCode(params.get('room'));
+      if (roomParam) {
+        document.getElementById('joinRoomInput').value = roomParam;
+        document.getElementById('joinNameInput').focus();
+        showToast(`Đã nhận diện mã phòng ${roomParam} từ QR! Hãy nhập tên đội.`, 'success');
+      }
+    });
+  </script>
+</body>
+</html>
