@@ -538,7 +538,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, initializeFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ==========================================
     // 1. CẤU HÌNH FIREBASE (TÍCH HỢP SẴN DỰ ÁN traloicauhoi-c206b)
@@ -571,7 +571,9 @@
     console.log("1. Khởi tạo Firebase App...");
     const app = initializeApp(activeFirebaseConfig);
     auth = getAuth(app);
-    db = getFirestore(app);
+    db = initializeFirestore(app, {
+  experimentalForceLongPolling: true
+});
 
     console.log("2. Đang đăng nhập ẩn danh...");
     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
